@@ -87,7 +87,15 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 .two{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.two>span{display:flex;flex-direction:column;align-items:center}.two i{font:400 13px/1.3 'Noto Sans KR',sans-serif;color:var(--mute);font-style:normal}.two em{font-style:normal;font-size:18px}.tile .two{justify-content:flex-start;gap:22px}.tile .two>span{align-items:flex-start}.tile .two i{color:#e6ebff;font-size:14px}.tile .two>span{display:block}.tile .two i{display:block}
 .sumt{width:100%;border-collapse:collapse}.sumt th,.sumt td{white-space:normal;text-align:start;vertical-align:top;padding:7px 8px;border-top:1px solid var(--line);font-size:15px;line-height:1.55}.sumt th{width:11.5em;color:var(--mute);font-weight:500}.sumt tr:first-child th,.sumt tr:first-child td{border-top:0}@media(max-width:560px){.sumt th,.sumt td{display:block;width:auto}.sumt td{border-top:0;padding-top:0}}
 #top{margin-bottom:12px}[hidden]{display:none!important}
-body.mail nav,body.mail .flow,body.mail #now>h3,body.mail .legend,body.mail #bars,body.mail #how,body.mail #memo,body.mail #alerts,body.mail #status{display:none}body.mail main{padding-bottom:16px}body.mail section{border:0;padding-bottom:0}
+body.mail nav,body.mail #inp,body.mail #g14,body.mail #memo,body.mail #alerts,body.mail #status,body.mail #fUrg,body.mail .eset,body.mail #more>summary{display:none}
+.hint{background:#1b2a5e;border-left:4px solid var(--yel);padding:10px 12px;border-radius:8px;margin:10px 0;line-height:1.65}
+.e3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.e3>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.e3 .v{font-size:30px;font-weight:800;line-height:1.2}.e3 .k,.e3 .s{font-size:13px;color:var(--mute);line-height:1.5}
+.et{width:100%;border-collapse:collapse;margin:6px 0 4px}.et th,.et td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}.et th{font-size:13px;color:var(--mute);font-weight:600}.et td b{font-size:17px}.et .s{font-size:12.5px;color:var(--mute)}
+.ok{color:#7be0a0}.tight{color:var(--yel)}.bad{color:#ff8a75}
+#easy h2{font-size:18px;margin:22px 0 4px}.eset{font-size:13px;color:var(--mute);margin-top:8px}.eset input{width:52px;padding:4px 6px;font-size:14px}
+.urg{border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.6}.urg.done{border-color:var(--line);opacity:.75}.urg button{margin:6px 6px 0 0;padding:6px 10px;font-size:13px}
+details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:0 12px 4px}details.fold>summary{cursor:pointer;padding:14px 2px;font-weight:700;font-size:17px}
+@media(max-width:560px){.e3{grid-template-columns:1fr}.e3 .v{font-size:26px}.et,.et tbody,.et tr,.et td{display:block}.et tr:first-child{display:none}.et tr{border-bottom:1px solid var(--line);padding:8px 0}.et td{border:0;padding:2px 0;overflow-wrap:anywhere}.et td[data-l]::before{content:attr(data-l) ' ';font-size:13px;color:var(--mute)}}body.mail main{padding-bottom:16px}body.mail section{border:0;padding-bottom:0}
 .selc{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);min-height:32px}.selc input{width:24px;min-height:24px;height:24px;padding:0;accent-color:var(--red)}
 .ref{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px}.ref h3{margin:0 0 8px;font-size:16px}.ref .s{font-size:13px;color:var(--mute);font-weight:400}.ref .s b{color:var(--ink)}.refg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.refc{background:var(--card);border-radius:12px;padding:10px;text-align:center}.refc .k{font-size:15px}.refc .v{font-size:26px;line-height:1.15}.refc .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}.refc .ol{margin-top:6px;text-align:start;border-top:1px solid var(--line);padding-top:6px}
 .facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;font-size:14px;color:var(--mute)}.facts span{background:var(--card);border-radius:99px;padding:5px 12px}.facts b{color:var(--ink)}
@@ -103,18 +111,41 @@ body.mail nav,body.mail .flow,body.mail #now>h3,body.mail .legend,body.mail #bar
 <body>
 <main>
 <h1>리드앤플레이 빨간색 자음 재고</h1>
-<p class="mute">공장에 널어 둔 것부터 사무실, 판매, 쿠팡 출고까지 한 화면에서 봐요. 모든 수량은 <b>세트(개)</b>로 적어요. (1세트 = 빨강 자음판 2장)</p>
+<p class="mute">모든 수량은 <b>세트</b>예요. (1세트 = 빨강 자음판 2장)</p>
 <p id="status">불러오는 중…</p>
-<nav><a href="#now">지금</a><a href="#factory">공장</a><a href="#office">사무실</a><a href="#coupang">쿠팡</a><a href="#memo">메모</a></nav>
+<nav><a href="#easy">한눈에</a><a href="#inp">입력하기</a><a href="#more">자세히</a><a href="#memo">메모</a></nav>
+
+<section id="easy">
+<div class="hint">여기 날짜와 수량은 <b>약속이 아니라 예상</b>이에요. 일정은 <b>'넉넉하게'</b> 날짜로 잡아 주세요.<br>꼭 그날까지 들어와야 하는 급한 것은 맨 아래 <b>③ 꼭 급한 것</b>에 따로 적어 주세요.</div>
+<div class="e3" id="eTop"></div>
+<h2>① 사무실에 언제, 몇 세트 들어오나요</h2>
+<div id="eIn"></div>
+<h2>② 쿠팡 로켓 주문, 날짜를 맞출 수 있나요</h2>
+<div id="eOrd"></div>
+<div class="eset">계산 기준: 포장 대기 중인 것은 <input id="ePk" type="number" min="0" max="30" inputmode="numeric">일 뒤 도착 · '넉넉하게'는 빠른 날짜 + <input id="eBf" type="number" min="0" max="30" inputmode="numeric">일 <span id="eMsg"></span></div>
+<h2>③ 꼭 급한 것 (이 날까지 꼭 들어와야 해요)</h2>
+<div id="eUrg"></div>
+<form id="fUrg">
+<div class="row">
+<label class="f">언제까지<input type="date" id="uDate" required></label>
+<label class="f">몇 세트<input type="number" id="uQty" min="1" inputmode="numeric" placeholder="예: 100" required></label>
+</div>
+<label class="f" style="margin-top:10px">왜 급한지 (안 적어도 돼요)<input id="uText" maxlength="100" placeholder="예: 대구6 납품 연장이 안 돼요"></label>
+<div class="btns"><button>급한 요청 남기기</button></div>
+<p class="msg" id="uMsg"></p>
+</form>
+</section>
 
 <section id="now">
-<h2>지금 재고와 앞으로</h2>
+<details class="fold" id="more"><summary>자세한 숫자 보기</summary>
 <div class="tiles" id="top"></div>
 <div class="glance" id="glance"></div>
 <div class="ref" id="rk"></div>
 <div class="facts" id="facts"></div>
 <div class="ref" id="sum"></div>
+</details>
 <div id="alerts"></div>
+<details class="fold" id="inp"><summary>입력하기 (공장 · 이동 · 사무실 · 쿠팡)</summary>
 <div class="flow">
 <div class="zone fz" id="factory"><h3>공장 구역</h3><div class="tiles" id="zF"></div>
 <form id="fWh">
@@ -148,10 +179,12 @@ body.mail nav,body.mail .flow,body.mail #now>h3,body.mail .legend,body.mail #bar
 <div class="zone oz" id="office"><h3>사무실 구역</h3><div class="tiles one" id="zO"></div><div id="slotO"></div></div>
 <div class="arrow sell" id="coupang"><div class="box2"><div class="t">판매 예정 (사무실 → 고객·쿠팡·위킵)</div><div id="zS"></div><div class="in" id="slotS"></div></div></div>
 </div>
-<h3>앞으로 14일</h3>
+</details>
+<details class="fold" id="g14"><summary>앞으로 14일 그래프</summary>
 <div class="legend"><span style="--c:var(--teal)">전체 남은 세트 (공장+사무실)</span><span style="--c:var(--blue)">사무실 남은 세트</span></div>
 <div class="bars" id="bars"></div>
 <p class="mute" id="how"></p>
+</details>
 </section>
 
 <section class="old">
@@ -452,7 +485,37 @@ function renderNotes(){
 {const mv=(slot,...ids)=>ids.forEach(i=>$(slot).append($(i)));
  mv('slotF','fLot','lotList');mv('slotO','fCount','setBox','lotDoneBox');mv('slotS','dayBox','fPlan','selBar','planList','planDoneBox','ordBox');
  document.querySelectorAll('section.old').forEach(x=>x.remove())}
-function renderAll(){renderNow();renderLots();renderDays();renderCfg();renderPlan();renderOrd();renderNotes()}
+function renderEasy(){
+  const r=compute(),c=cfg(),td=today(),pk=c.packDays==null?2:n(c.packDays),bf=c.buf==null?2:n(c.buf),dry=n(c.dry),tm=addDays(td,1);
+  if(document.activeElement!==$('ePk'))$('ePk').value=pk;if(document.activeElement!==$('eBf'))$('eBf').value=bf;
+  const G={},add=(o,label,fast,q,note)=>{const k=o+fast;(G[k]=G[k]||{o,label,fast,q:0,note}).q+=q};
+  for(const l of S.lots.map(d=>d.data)){const q=n(l.qty);if(q<=0)continue;
+    if(l.status==='packed'){const fx=c.nextMove&&c.nextMove>=td;add('1','포장 끝 · 이동 예정',fx?c.nextMove:tm,q,fx?'이동하는 날 바로 도착해요':'이동 날짜를 아직 안 정했어요 (임시로 내일)')}
+    else if(l.status==='ready'){const f=addDays(td,pk);add('2','포장 대기 중',l.moveDate&&l.moveDate>f?l.moveDate:f,q,`포장에 ${pk}일쯤 걸린다고 봤어요`)}
+    else if(l.status==='drying'){const m=l.moveDate||addDays(l.inDate,dry),pl=l.inDate>td;add(pl?'4':'3',pl?'널 예정 (아직 안 널었어요)':'냄새 빼는 중',m<tm?tm:m,q,pl?md(l.inDate)+'에 널 예정이에요':`널은 지 ${Math.max(0,diff(l.inDate,td))}일째예요`)}}
+  const ins=Object.values(G).map(x=>({...x,safe:addDays(x.fast,bf)})).sort((a,b)=>a.fast<b.fast?-1:a.fast>b.fast?1:a.o<b.o?-1:1);
+  const inSum=ins.reduce((a,x)=>a+x.q,0);
+  const dem=S.plan.filter(p=>!p.data.done&&!p.data.packed).map(p=>({date:p.data.date,sets:n(p.data.sets),center:p.data.dest==='wk'?'위킵':(p.data.center||''),conf:1}))
+    .concat(S.pushed?S.orders.filter(o=>!S.plan.some(p=>p.data.ref===o.id)).map(o=>({date:o.data.date,sets:n(o.data.sets),center:o.data.center||'',conf:0})):[]).filter(o=>o.sets>0&&o.date).sort((a,b)=>a.date<b.date?-1:1);
+  const demSum=dem.reduce((a,o)=>a+o.sets,0);
+  const sim=key=>{let st=r.office||0,i=0;const out=[];
+    for(let d=0;d<90&&i<dem.length;d++){const day=addDays(td,d);
+      st+=ins.filter(x=>d===0?x[key]<=day:x[key]===day).reduce((a,x)=>a+x.q,0);
+      while(i<dem.length&&dem[i].date<=day&&st>=dem[i].sets){st-=dem[i].sets;out[i]=day;i++}
+      st-=r.direct||0}
+    return out};
+  const fa=sim('fast'),sa=sim('safe'),left=(r.office||0)+inSum-demSum;
+  $('eTop').innerHTML=`<div><div class="k">지금 사무실에 있는 것</div><div class="v num">${r.office==null?'—':N(r.office)}</div><div class="s">${r.office==null?'아직 센 수를 안 넣었어요':'세트 · '+md(c.officeDate)+' 센 수 기준'}</div></div>
+    <div><div class="k">공장에서 올 것</div><div class="v num">${N(inSum)}</div><div class="s">세트${ins.length?` · 다음은 <b>${md(ins[0].fast)}</b> ${N(ins[0].q)}세트`:''}</div></div>
+    <div><div class="k">쿠팡 로켓에 보낼 것</div><div class="v num">${N(demSum)}</div><div class="s">세트 · ${dem.length}건 · 다 들어오면 <b class="${left<0?'bad':'ok'}">${left<0?N(-left)+'세트 모자라요':N(left)+'세트 남아요'}</b></div></div>`;
+  $('eIn').innerHTML=ins.length?`<table class="et"><tr><th>지금 상태</th><th>수량</th><th>빠르면</th><th>넉넉하게</th></tr>${ins.map(x=>`<tr><td>${x.label}<div class="s">${x.note}</div></td><td><b class="num">${N(x.q)}</b><span class="s"> 세트</span></td><td data-l="빠르면">${md(x.fast)}</td><td data-l="넉넉하게"><b class="tight">${md(x.safe)}</b></td></tr>`).join('')}</table><p class="s mute">넉넉하게 = 빠른 날짜 + ${bf}일. 다른 급한 일이 생기면 더 늦어질 수 있어요.</p>`:'<p class="mute">공장에서 올 것이 없어요.</p>';
+  $('eOrd').innerHTML=dem.length?`<table class="et"><tr><th>쿠팡 날짜 · 센터</th><th>수량</th><th>맞출 수 있나요</th></tr>${dem.map((o,i)=>{const f=fa[i],s=sa[i];
+    const v=!f?'<b class="bad">지금 계획된 물량으로는 모자라요</b>':s===o.date||(s&&s<=td&&o.date<=td)?'<b class="ok">맞출 수 있어요</b>':f===o.date||(f<=td&&o.date<=td)?`<b class="tight">빠듯해요</b><div class="s">넉넉하게 보면 <b>${s?md(s):'날짜를 알 수 없어요'}</b> · 연장은 이 날짜 뒤로 잡아 주세요</div>`:`<b class="bad">못 맞춰요 · 연장이 필요해요</b><div class="s">빠르면 <b>${md(f)}</b> · 넉넉하게 <b>${s?md(s):'알 수 없어요'}</b> · 연장은 넉넉한 날짜 뒤로 잡아 주세요</div>`;
+    return `<tr><td><b>${md(o.date)}</b> ${esc(o.center)}<div class="s">${o.conf?'직원이 확정한 것':'아직 확정 안 한 주문'}</div></td><td><b class="num">${N(o.sets)}</b><span class="s"> 세트</span></td><td>${v}</td></tr>`}).join('')}</table><p class="s mute">날짜가 빠른 주문부터 차례로 채우고, 네이버·지마켓 등 판매(하루 약 ${N(r.direct||0)}세트)도 뺐어요. 도착한 날 바로 포장해 보낸다고 보고 계산했어요.</p>`:'<p class="mute">남은 쿠팡 로켓 주문이 없어요.</p>';
+  const us=S.notes.filter(d=>d.data.kind==='urgent').sort((a,b)=>(a.data.date||'')<(b.data.date||'')?-1:1);
+  $('eUrg').innerHTML=us.length?us.map(d=>{const x=d.data;return `<div class="urg ${x.ok?'done':''}"><b class="${x.ok?'':'bad'}">${md(x.date)}까지 ${N(n(x.sets))}세트</b>${x.memo?' · '+esc(x.memo):''}<div class="s">${x.ok?'확인했어요':'아직 확인 전이에요'}</div><button type="button" class="ghost" data-u="${x.ok?'undo':'ok'}" data-id="${esc(d.id)}">${x.ok?'확인 취소':'확인했어요'}</button><button type="button" class="ghost" data-u="del" data-id="${esc(d.id)}">지우기</button></div>`}).join(''):'<p class="mute">지금 급한 요청은 없어요.</p>';
+}
+function renderAll(){renderEasy();renderNow();renderLots();renderDays();renderCfg();renderPlan();renderOrd();renderNotes()}
 renderAll();
 
 /* 서버와 주고받기 */
@@ -551,7 +614,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-clea
   f.querySelectorAll('input:not([type=date]),textarea').forEach(i=>{i.value=''});f.querySelectorAll('select').forEach(x=>{x.selectedIndex=0});
   f.querySelectorAll('input[type=date]').forEach(i=>{i.value=i.id==='mvDate'?addDays(today(),1):i.id==='lotMove'?addDays(today(),n(cfg().dry)):today()});lotCalc();const m=f.querySelector('.msg');if(m)m.textContent='쓴 것을 지웠어요.'});
 lotMv();
-if(/[?&]mail\b/.test(location.search))document.body.classList.add('mail');
+$('uDate').value=addDays(today(),3);
+$('fUrg').addEventListener('submit',async e=>{e.preventDefault();const q=Math.round(n($('uQty').value)),d=$('uDate').value;if(q<=0||!d){$('uMsg').textContent='날짜와 수량을 넣어 주세요.';return}
+  const memo=$('uText').value.trim();
+  if(await send('uMsg',put('notes',newId('u'),{kind:'urgent',place:'사무실',date:d,sets:q,memo,text:`[급한 요청] ${md(d)}까지 ${q}세트${memo?' · '+memo:''}`,at:now()}),'급한 요청을 남겼어요.')){$('uQty').value='';$('uText').value=''}});
+$('eUrg').addEventListener('click',async e=>{const b=e.target.closest('button[data-u]');if(!b)return;const id=b.dataset.id,u=b.dataset.u;
+  if(u==='del'){if(sure(b,'지우기'))await send('uMsg',{type:'del',col:'notes',id},'지웠어요.')}else await send('uMsg',put('notes',id,{ok:u==='ok'}))});
+for(const [i,k] of [['ePk','packDays'],['eBf','buf']])$(i).addEventListener('change',()=>{const v=Math.round(n($(i).value));if(v>=0&&v<=30)send('eMsg',{type:'cfg',data:{[k]:v}},'바꿨어요.')});
+const openFor=h=>{const t=h&&h.length>1&&document.getElementById(h.slice(1));for(let p=t;p&&p.tagName;p=p.parentNode)if(p.tagName==='DETAILS')p.open=true;return t};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){const t=openFor(a.getAttribute('href'));if(t)setTimeout(()=>t.scrollIntoView(),0)}});
+try{if(localStorage.getItem('rnp-red-inp')==='1')$('inp').open=true;$('inp').addEventListener('toggle',()=>{try{localStorage.setItem('rnp-red-inp',$('inp').open?'1':'0')}catch(e){}})}catch(e){}
+if(/[?&]mail\b/.test(location.search)){document.body.classList.add('mail');$('more').open=true}
 pull();
 setInterval(()=>{if(!document.hidden)pull()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});

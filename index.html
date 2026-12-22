@@ -150,17 +150,8 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 
 <section class="old">
 <h2>사무실</h2>
-<form id="fDay">
-<h3 style="margin-top:0">판매 말고 나간 것 (세트)</h3>
-<p class="mute">네이버·지마켓·쿠팡 판매량은 매출 실적에서 자동으로 들어와요. 여기에는 답례품·불량처럼 판매가 아닌데 나간 것만 적어요.</p>
-<div class="row">
-<label class="f">날짜<input type="date" id="dDate" required></label>
-<label class="f">수량 (답례품·불량 등)<input type="number" id="dExtra" inputmode="numeric" min="0"></label>
-</div>
-<div class="btns"><button>저장</button></div>
-<p class="msg" id="dayMsg"></p>
-</form>
-<div class="box" id="dayBox"><h3 style="margin-top:0">최근 판매 기록 (자동)</h3><p class="mute">그 밖 = 쿠팡 윙·토스 등, 기타 = 판매 말고 나간 것</p><p class="mute" id="syncAt"></p><div class="scroll"><table><thead><tr><th>날짜</th><th>네이버</th><th>지마켓</th><th>그 밖</th><th>기타</th><th>합계</th></tr></thead><tbody id="dayList"></tbody></table></div></div>
+
+<div class="box" id="dayBox"><h3 style="margin-top:0">최근 판매 기록 (자동)</h3><p class="mute">그 밖 = 쿠팡 윙·토스 등</p><p class="mute" id="syncAt"></p><div class="scroll"><table><thead><tr><th>날짜</th><th>네이버</th><th>지마켓</th><th>그 밖</th><th>합계</th></tr></thead><tbody id="dayList"></tbody></table></div></div>
 <form id="fCount">
 <h3 style="margin-top:0">사무실 재고 직접 센 수</h3>
 <p class="mute">그날 판매·출고를 다 보낸 뒤 센 수를 넣어요. 이 수부터 다시 계산해요.</p>
@@ -234,13 +225,13 @@ const S={auto:{},cfg:{},lots:[],days:[],plan:[],orders:[],notes:[],ready:false,v
 const arr=o=>Object.entries(o||{}).map(([id,data])=>({id,data}));
 
 const t0=today();
-for(const id of ['lotIn','dDate','cDate','pDate'])$(id).value=t0;
+for(const id of ['lotIn','cDate','pDate'])$(id).value=t0;
 $('mvDate').value=addDays(t0,1);
 const cfg=()=>({lead:30,dry:5,rowSets:40,...S.cfg});
 const lotSets=()=>Math.round(n($('lotQty').value)*($('lotUnit').value==='row'?n(cfg().rowSets):1));
 const lotCalc=()=>{$('rowHint').textContent=$('rowHint2').textContent=n(cfg().rowSets);$('lotCalc').textContent=$('lotQty').value&&$('lotUnit').value==='row'?`${$('lotQty').value}열 = ${N(lotSets())}세트`:''};
 for(const i of ['lotQty','lotUnit'])$(i).addEventListener('input',lotCalc);
-const sold=x=>n(x.naver)+n(x.gmarket)+n(x.other)+n(x.extra);
+const sold=x=>n(x.naver)+n(x.gmarket)+n(x.other);
 
 function compute(){
   const c=cfg(),td=today(),r={};
@@ -331,7 +322,7 @@ function renderLots(){
 function renderDays(){
   const t=S.auto.at&&new Date(S.auto.at);$('syncAt').textContent=t?`매출 실적에서 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}에 받아왔어요. 10분마다 다시 받아와요. (네이버 주문은 매일 10:30에 매출 실적에 들어와요)`:'매출 실적을 아직 못 받아왔어요.';
   const rows=S.days.slice().sort((a,b)=>a.id<b.id?1:-1).slice(0,10);
-  $('dayList').innerHTML=rows.length?rows.map(d=>{const x=d.data;return `<tr><td>${md(d.id)}</td><td>${N(n(x.naver))}</td><td>${N(n(x.gmarket))}</td><td>${N(n(x.other))}</td><td>${N(n(x.extra))}</td><td class="num">${N(sold(x))}</td></tr>`}).join(''):'<tr><td colspan="6" class="mute">아직 기록이 없어요.</td></tr>';
+  $('dayList').innerHTML=rows.length?rows.map(d=>{const x=d.data;return `<tr><td>${md(d.id)}</td><td>${N(n(x.naver))}</td><td>${N(n(x.gmarket))}</td><td>${N(n(x.other))}</td><td class="num">${N(sold(x))}</td></tr>`}).join(''):'<tr><td colspan="5" class="mute">아직 기록이 없어요.</td></tr>';
 }
 function renderCfg(){
   const c=cfg();
@@ -355,7 +346,7 @@ function renderNotes(){
   $('noteList').innerHTML=ns.length?ns.map(d=>{const x=d.data,t=new Date(x.at);const ts=isNaN(t)?'':`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;return `<div class="note ${x.place==='공장'?'f':'o'}"><div class="m">${esc(x.place)} · ${ts}</div><div>${esc(x.text)}</div></div>`}).join(''):'<p class="mute">아직 메모가 없어요.</p>';
 }
 {const mv=(slot,...ids)=>ids.forEach(i=>$(slot).append($(i)));
- mv('slotF','fLot','lotList');mv('slotO','fCount','setBox','lotDoneBox');mv('slotS','fDay','dayBox','fPlan','planList','planDoneBox','ordBox');
+ mv('slotF','fLot','lotList');mv('slotO','fCount','setBox','lotDoneBox');mv('slotS','dayBox','fPlan','planList','planDoneBox','ordBox');
  document.querySelectorAll('section.old').forEach(x=>x.remove())}
 function renderAll(){renderNow();renderLots();renderDays();renderCfg();renderPlan();renderOrd();renderNotes()}
 renderAll();
@@ -363,9 +354,9 @@ renderAll();
 /* 서버와 주고받기 */
 function take(st){
   if(st.v===S.v&&S.ready)return;
-  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};{const m=st.days||{},au=S.auto.days||{};S.days=[...new Set([...Object.keys(m),...Object.keys(au)])].map(id=>({id,data:{...(au[id]||{}),extra:n(m[id]?.extra)}}))}S.plan=arr(st.plan);S.orders=Object.entries(S.auto.rocket||{}).filter(([d])=>d>addDays(today(),-30)).map(([id,q])=>({id,data:{date:id,sets:q}}));S.notes=arr(st.notes);
+  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};S.days=arr(S.auto.days);S.plan=arr(st.plan);S.orders=Object.entries(S.auto.rocket||{}).filter(([d])=>d>addDays(today(),-30)).map(([id,q])=>({id,data:{date:id,sets:q}}));S.notes=arr(st.notes);
   const first=!S.ready;S.ready=true;renderAll();
-  if(first||document.activeElement?.id!=='dExtra')loadDay();
+  
 }
 async function pull(){
   try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw 0;take(await r.json());$('status').textContent='모두 함께 보는 화면이에요. 다른 사람이 고치면 1분 안에 바뀌어요.'}
@@ -406,11 +397,6 @@ for(const box of ['lotList','lotPacked','lotDone']){
   $(box).addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b)lotAct(b.dataset.act,b.closest('.item').dataset.id,b)});
   $(box).addEventListener('change',e=>{const i=e.target.closest('input[data-act]');if(i)lotAct('move',i.closest('.item').dataset.id,i)});
 }
-
-function loadDay(){const d=S.days.find(x=>x.id===$('dDate').value)?.data||{};$('dExtra').value=d.extra||''}
-$('dDate').addEventListener('change',loadDay);
-$('fDay').addEventListener('submit',e=>{e.preventDefault();const id=$('dDate').value;if(!id)return;
-  send('dayMsg',put('days',id,{extra:Math.max(0,Math.round(n($('dExtra').value))),at:now()}),md(id)+' 저장했어요.')});
 
 $('fCount').addEventListener('submit',async e=>{e.preventDefault();if($('cQty').value==='')return;
   if(await send('cMsg',{type:'cfg',data:{officeCount:Math.max(0,Math.round(n($('cQty').value))),officeDate:$('cDate').value,officeAt:now()}}))$('cQty').value=''});

@@ -342,6 +342,8 @@ function compute(){
     const dn=dc[0]+dc[1]+dc[2],rn=rc[0]+rc[1]+rc[2];
     if(dn>=3){r.dP=ds.map((v,i)=>dc[i]?v/dc[i]:(ds[0]+ds[1]+ds[2])/dn);r.direct=(ds[0]+ds[1]+ds[2])/dn;r.recDays=dn;r.histD=dn;r.dRate=d=>r.dP[part(d)]}
     if(rn>=10){r.cP=rs.map((v,i)=>rc[i]?v/rc[i]:(rs[0]+rs[1]+rs[2])/rn);r.cpAvg=(rs[0]+rs[1]+rs[2])/rn;r.histR=rn;r.cRate=d=>r.cP[part(d)]}}
+  if(r.histR>=45){const m={},a=[];S.days.forEach(d=>{m[d.id]=sold(d.data)});for(let x=addDays(td,-r.histR);x<td;x=addDays(x,1)){const o=(S.auto.rocket||{})[x];a.push((m[x]||0)+(o?n(o.g)+n(o.r):0))}
+    let sum=0,lo=1e9,hi=0;for(let i=0;i<a.length;i++){sum+=a[i];if(i>=30)sum-=a[i-30];if(i>=29){lo=Math.min(lo,sum);hi=Math.max(hi,sum)}}if(lo>0&&hi>0){r.lo30=lo;r.hi30=hi}}
   r.run=(d,w)=>{for(let i=0;i<500&&w>0;i++){w-=r.dRate(d)+r.cRate(d);if(w>0)d=addDays(d,1)}return d};
   r.total=(r.office||0)+r.drying+r.ready+r.packed;r.avail=r.total-r.planOpen;r.availPre=r.avail-r.cpUnconf;
   r.proj=[];r.outDay=null;r.officeOut=null;
@@ -531,8 +533,8 @@ function renderEasy(){
    const pl=by('4'),dr=by('3'),nx=dem[0];
    const bOpen=k=>S.buy.map(d=>d.data).filter(x=>x.kind===k&&!x.done).sort((a,b)=>(a.eta||'9')<(b.eta||'9')?-1:1),rub=bOpen('rubber'),eva=bOpen('eva'),bSum=l=>l.reduce((a,x)=>a+n(x.qty),0),evaOpen=bSum(eva);
    const bLines=l=>l.length?l.map(x=>`<div class="d"><b class="num">${N(n(x.qty))}</b>세트 분량 · ${md(x.date)} 발주<br>${x.eta?'들어올 예정 <b class="tight">'+md(x.eta)+'</b>'+(x.eta<td?' <b class="bad">(예정일 지남)</b>':''):'<span class="tight">들어올 날짜 미정</span>'}<br><span class="tight">입고 확인 전</span>${x.note?'<br>'+esc(x.note):''}</div>`).join(''):'<div class="d bad">진행 중인 발주가 없어요</div>';
-   const sm=(()=>{if(r.direct==null||r.recDays<3)return null;const per=r.direct+r.cpAvg,w=(wh||0)+evaOpen;if(!r.outDay)return{far:1,ok:1};const out=r.run(r.outDay,w),need=addDays(out,-(dry+pk+bf)),ord=addDays(need,-n(c.lead));return{out,need,ord,ok:ord>td}})();
-   const smC=!sm?'':`<div class="d"><b class="${sm.ok?'ok':'bad'}" style="font-size:15px">${sm.ok?'충분해요':'보충이 필요해요'}</b></div><div class="d">창고 기준 재고 소진 예상<br><b class="tight" style="font-size:15px">${sm.far?'120일 뒤 ('+md(addDays(td,120))+' 이후)':md(sm.out)+' 무렵'}</b></div>`+(sm.far?'':`<div class="d">창고 보충은 늦어도<br><b>${sm.need<=td?'지금 바로':md(sm.need)+'까지'}</b><br>주문은 <b>${sm.ord<=td?'지금 바로':md(sm.ord)+'까지'}</b></div>`);
+   const sm=(()=>{if(r.direct==null||r.recDays<3)return null;const per=r.direct+r.cpAvg,w=(wh||0)+evaOpen;if(!r.outDay)return{far:1,ok:1};const out=r.run(r.outDay,w),pool=r.total+r.dryPlan+w,ed=r.hi30?addDays(td,Math.floor(pool/(r.hi30/30))):out,late=r.lo30?addDays(td,Math.floor(pool/(r.lo30/30))):out,early=ed<out?ed:out,need=addDays(early,-(dry+pk+bf)),ord=addDays(need,-n(c.lead));return{out,early,late,need,ord,ok:ord>td}})();
+   const smC=!sm?'':`<div class="d"><b class="${sm.ok?'ok':'bad'}" style="font-size:15px">${sm.ok?'충분해요':'보충이 필요해요'}</b></div><div class="d">창고 기준 재고 소진 예상<br><b class="tight" style="font-size:15px">${sm.far?'120일 뒤 ('+md(addDays(td,120))+' 이후)':md(sm.out)+' 무렵'}</b>${!sm.far&&sm.early<sm.out?'<br>많이 나가면 <b>'+md(sm.early)+'</b>':''}</div>`+(sm.far?'':`<div class="d">창고 보충은 늦어도<br><b>${sm.need<=td?'지금 바로':md(sm.need)+'까지'}</b><br>주문은 <b>${sm.ord<=td?'지금 바로':md(sm.ord)+'까지'}</b></div>`);
    $('eTop').innerHTML='';
    $('eIn').innerHTML='<div class="fl">'+st('teal','발주 ㉮ 고무자석<br>(지구마그넷)',N(bSum(rub)),'세트 분량 · 진행 중 '+rub.length+'건'+bLines(rub),'buy')+ar+st('teal','발주 ㉯ EVA 작업<br>(한성스폰지)',N(evaOpen),'세트 분량 · 진행 중 '+eva.length+'건'+bLines(eva),'buy')+ar
     +st('line','① 창고<br>(널기 전)',wh==null?'—':N(wh),(wh==null?'아직 안 넣음 (0으로 계산)':'세트 · '+(+n(c.whRed))+'박스')+smC,'fWh')+ar
@@ -552,11 +554,13 @@ function renderEasy(){
       row('하루에 나가는 양 (최근 3개월)',`판매 ${N(r.direct)} + 쿠팡 로켓 ${N(r.cpAvg)} = 하루 약 <b>${N(per)}세트</b> · 한 달 약 <b>${N(per*30)}세트</b>`);
       if(r.dP||r.cP){const dp=r.dP||[r.direct,r.direct,r.direct],cp=r.cP||[r.cpAvg,r.cpAvg,r.cpAvg],nm=['월초 (1~10일)','월중 (11~20일)','월말 (21일~)'];
        row('월초 · 월중 · 월말',nm.map((k,i)=>`${k} 하루 약 <b>${N(dp[i]+cp[i])}세트</b> (판매 ${N(dp[i])} + 쿠팡 로켓 ${N(cp[i])}) · 열흘에 약 ${N((dp[i]+cp[i])*10)}세트`).join('<br>')+`<br><span class="s">판매 기록 ${r.histD||0}일 치 · 쿠팡 로켓 기록 ${r.histR||0}일 치로 계산했어요. 앞으로의 날짜마다 그때(월초·월중·월말) 평균을 빼요.</span>`)}
+      row('자료 확인',`쿠팡 로켓 수량은 매출 실적과 쿠팡 입고 자료를 맞춰 봤어요 (10월 876세트 · 11월 1,185세트 일치). 계산에는 '자석글자 한글 · 빨강자음'만 넣었어요.`);
       row('창고 → 팔 수 있을 때까지',`널기 ${dry}일 + 포장 ${pk}일 + 여유 ${bf}일 = <b>${proc}일</b> · 새로 주문하면 창고 도착까지 <b>${lead}일</b> 더`);
       if(!r.outDay){row('지금 상태','<b class="ok">충분해요</b> · 당장 보충할 필요가 없어요');row('창고 기준 재고 소진 예상',`<b>120일 뒤 (${md(addDays(td,120))} 이후)</b>`)}
-      else{const out=r.run(r.outDay,w),need=addDays(out,-proc),ord=addDays(need,-lead),can=addDays(td,lead+proc),gap=diff(out,can);
+      else{const {out,early,late,need,ord}=sm,can=addDays(td,lead+proc),gap=diff(early,can);
        row('지금 상태',ord>td?`<b class="ok">충분해요</b> · ${md(ord)}까지는 주문하지 않아도 돼요`:'<b class="bad">보충이 필요해요</b> · 지금 주문해도 늦어요');
        row('창고 기준 재고 소진 예상',`<b>${md(out)}</b> 무렵 (②~⑤ ${N(r.total+r.dryPlan)}세트 + 창고 ${wh==null?'<b class="tight">아직 안 넣어서 0으로 봤어요</b>':N(wh)+'세트'} + EVA 작업 지시 ${N(evaOpen)}세트 · 남은 쿠팡 주문도 뺐어요)`+(eva.some(x=>!x.eta)?'<br><b class="tight">EVA 작업 중 들어올 날짜가 미정인 것이 있어요</b>':'')+(eva.some(x=>x.eta&&addDays(x.eta,proc)>out)?'<br><b class="bad">EVA 작업이 늦게 들어와서 그 전에 잠깐 비는 날이 생길 수 있어요</b>':''));
+       if(r.hi30)row('범위 (기록이 흔들리는 만큼)',`30일 동안 가장 많이 나간 때 <b>${N(r.hi30)}세트</b>처럼 나가면 <b class="tight">${md(early)}</b> 무렵 · 가장 적게 나간 때 <b>${N(r.lo30)}세트</b>처럼 나가면 <b>${md(late)}</b> 무렵<br><span class="s">아래 보충 날짜와 주문 날짜, '충분해요' 판정은 <b>많이 나가는 쪽(더 이른 날짜)</b>을 기준으로 잡았어요.</span>`);
        row('발주해 둔 것',`고무자석(지구마그넷) <b>${N(bSum(rub))}세트 분량</b> ${rub.length}건 · EVA 작업(한성스폰지) <b>${N(evaOpen)}세트 분량</b> ${eva.length}건<br>EVA 작업 지시분만 재고에 더했어요. 고무자석은 EVA 작업의 재료라 두 번 세지 않으려고 더하지 않았어요.`);
        row('창고에 보충돼야 하는 날',`늦어도 ${by(need)} 창고에 들어와야 끊기지 않아요`);
        row('그러려면 주문은',`${by(ord)} 해야 해요`+(gap>0?`<br><b class="bad">오늘 주문해도 ${md(can)}부터 팔 수 있어서 약 ${gap}일(약 ${N(gap*per)}세트) 비어요</b>`:''));

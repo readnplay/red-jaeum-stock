@@ -34,7 +34,7 @@ function parseCsv(t) {
 }
 async function fetchSales() {
   const kst = d => new Date(Date.now() + 9 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
-  const from = kst(60);
+  const from = kst(95);
   const r = await fetch(SALES + '?lines=1&from=' + from + '&to=' + kst(-1), { cache: 'no-store' });
   if (!r.ok) throw new Error('sales ' + r.status);
   const rows = parseCsv((await r.text()).replace(/^\uFEFF/, ''));
@@ -56,10 +56,10 @@ async function fetchSales() {
     const d = days[x[D]] || (days[x[D]] = { naver: 0, gmarket: 0, other: 0 });
     if (ch === '네이버' || ch === 'N배송') d.naver += q; else if (ch === '지마켓') d.gmarket += q; else d.other += q;
   }
-  return { ver: 3, days, rocket, orders: ord, from, at: new Date().toISOString() };
+  return { ver: 4, days, rocket, orders: ord, from, at: new Date().toISOString() };
 }
 async function syncIfStale(st) {
-  if (st.auto && st.auto.ver === 3 && st.auto.at && Date.now() - Date.parse(st.auto.at) < 10 * 60e3) return st;
+  if (st.auto && st.auto.ver === 4 && st.auto.at && Date.now() - Date.parse(st.auto.at) < 10 * 60e3) return st;
   try {
     const auto = await fetchSales();
     const next = { ...st, auto, v: st.v + 1 };

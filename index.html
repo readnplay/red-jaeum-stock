@@ -87,7 +87,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 .two{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.two>span{display:flex;flex-direction:column;align-items:center}.two i{font:400 13px/1.3 'Noto Sans KR',sans-serif;color:var(--mute);font-style:normal}.two em{font-style:normal;font-size:18px}.tile .two{justify-content:flex-start;gap:22px}.tile .two>span{align-items:flex-start}.tile .two i{color:#e6ebff;font-size:14px}.tile .two>span{display:block}.tile .two i{display:block}
 .sumt{width:100%;border-collapse:collapse}.sumt th,.sumt td{white-space:normal;text-align:start;vertical-align:top;padding:7px 8px;border-top:1px solid var(--line);font-size:15px;line-height:1.55}.sumt th{width:11.5em;color:var(--mute);font-weight:500}.sumt tr:first-child th,.sumt tr:first-child td{border-top:0}@media(max-width:560px){.sumt th,.sumt td{display:block;width:auto}.sumt td{border-top:0;padding-top:0}}
 #top{margin-bottom:12px}[hidden]{display:none!important}
-body.mail nav,body.mail #inp,body.mail #g14,body.mail #memo,body.mail #alerts,body.mail #status,body.mail #fUrg,body.mail .eset,body.mail #more>summary{display:none}
+body.mail nav,body.mail #inp,body.mail #g14,body.mail #memo,body.mail #alerts,body.mail #status,body.mail .eset,body.mail #more>summary{display:none}
 .hint{background:#1b2a5e;border-left:4px solid var(--yel);padding:10px 12px;border-radius:8px;margin:10px 0;line-height:1.65}
 .e3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.e3>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.e3 .v{font-size:30px;font-weight:800;line-height:1.2}.e3 .k,.e3 .s{font-size:13px;color:var(--mute);line-height:1.5}
 .et{width:100%;border-collapse:collapse;margin:6px 0 4px}.et th,.et td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}.et th{font-size:13px;color:var(--mute);font-weight:600}.et td b{font-size:17px}.et .s{font-size:12.5px;color:var(--mute)}
@@ -115,7 +115,7 @@ details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;paddi
 <h1>리드앤플레이 빨간색 자음 재고</h1>
 <p class="mute">모든 수량은 <b>세트</b>예요. (1세트 = 빨간 자음 2판 + 파란 모음 1판)</p>
 <p id="status">불러오는 중…</p>
-<nav><a href="#easy">한눈에</a><a href="#inp">입력하기</a><a href="#more">자세히</a><a href="#memo">메모</a></nav>
+<nav><a href="#easy">한눈에</a><a href="#inp">입력하기</a><a href="#more">자세히</a></nav>
 
 <section id="easy">
 <div class="hint">여기 날짜와 수량은 <b>약속이 아니라 예상</b>이에요. 일정은 <b>'넉넉하게'</b> 날짜로 잡아 주세요.<br><b>급한 것은 별도로 연락 주세요.</b></div>
@@ -125,17 +125,6 @@ details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;paddi
 <h2>쿠팡 로켓 주문, 날짜를 맞출 수 있나요</h2>
 <div id="eOrd"></div>
 <div class="eset">계산 기준: 포장 대기 중인 것은 <input id="ePk" type="number" min="0" max="30" inputmode="numeric">일 뒤 도착 · '넉넉하게'는 빠른 날짜 + <input id="eBf" type="number" min="0" max="30" inputmode="numeric">일 <span id="eMsg"></span></div>
-<h2 hidden>꼭 급한 것 (이 날까지 꼭 들어와야 해요)</h2>
-<div id="eUrg" hidden></div>
-<form id="fUrg" hidden>
-<div class="row">
-<label class="f">언제까지<input type="date" id="uDate" required></label>
-<label class="f">몇 세트<input type="number" id="uQty" min="1" inputmode="numeric" placeholder="예: 100" required></label>
-</div>
-<label class="f" style="margin-top:10px">왜 급한지 (안 적어도 돼요)<input id="uText" maxlength="100" placeholder="예: 대구6 납품 연장이 안 돼요"></label>
-<div class="btns"><button>급한 요청 남기기</button></div>
-<p class="msg" id="uMsg"></p>
-</form>
 </section>
 
 <section id="now">
@@ -260,7 +249,7 @@ details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;paddi
 <div class="box" id="ordBox"><h3 style="margin-top:0">쿠팡 로켓 주문 (자동, 참고용)</h3><p class="mute" id="ordAt"></p><p class="mute">재고 계산에는 안 넣어요. 주문을 골라 '이 주문으로 출고 예정 넣기'를 누르고, 수량과 입고 날짜를 조정해서 넣어 주세요.</p><div class="list" id="ordList"></div></div>
 </section>
 
-<section id="memo">
+<section id="memo" hidden>
 <h2>공장 ↔ 사무실 메모</h2>
 <form id="fNote">
 <div class="row">
@@ -527,8 +516,6 @@ function renderEasy(){
   $('eOrd').innerHTML=dem.length?`<table class="et"><tr><th>쿠팡 날짜 · 센터</th><th>수량</th><th>맞출 수 있나요</th></tr>${dem.map((o,i)=>{const f=fa[i],s=sa[i];
     const v=!f?'<b class="bad">지금 계획된 물량으로는 모자라요</b>':s===o.date||(s&&s<=td&&o.date<=td)?'<b class="ok">맞출 수 있어요</b>':f===o.date||(f<=td&&o.date<=td)?`<b class="tight">빠듯해요</b><div class="s">넉넉하게 보면 <b>${s?md(s):'날짜를 알 수 없어요'}</b> · 연장은 이 날짜 뒤로 잡아 주세요</div>`:`<b class="bad">못 맞춰요 · 연장이 필요해요</b><div class="s">빠르면 <b>${md(f)}</b> · 넉넉하게 <b>${s?md(s):'알 수 없어요'}</b> · 연장은 넉넉한 날짜 뒤로 잡아 주세요</div>`;
     return `<tr><td><b>${md(o.date)}</b> ${esc(o.center)}<div class="s">${o.conf?'직원이 확정한 것':'아직 확정 안 한 주문'}</div></td><td><b class="num">${N(o.sets)}</b><span class="s"> 세트</span></td><td>${v}</td></tr>`}).join('')}</table><p class="s mute">날짜가 빠른 주문부터 차례로 채우고, 네이버·지마켓 등 판매(하루 약 ${N(r.direct||0)}세트)도 뺐어요. 도착한 날 바로 포장해 보낸다고 보고 계산했어요.</p>`:'<p class="mute">남은 쿠팡 로켓 주문이 없어요.</p>';
-  const us=S.notes.filter(d=>d.data.kind==='urgent').sort((a,b)=>(a.data.date||'')<(b.data.date||'')?-1:1);
-  $('eUrg').innerHTML=us.length?us.map(d=>{const x=d.data;return `<div class="urg ${x.ok?'done':''}"><b class="${x.ok?'':'bad'}">${md(x.date)}까지 ${N(n(x.sets))}세트</b>${x.memo?' · '+esc(x.memo):''}<div class="s">${x.ok?'확인했어요':'아직 확인 전이에요'}</div><button type="button" class="ghost" data-u="${x.ok?'undo':'ok'}" data-id="${esc(d.id)}">${x.ok?'확인 취소':'확인했어요'}</button><button type="button" class="ghost" data-u="del" data-id="${esc(d.id)}">지우기</button></div>`}).join(''):'<p class="mute">지금 급한 요청은 없어요.</p>';
 }
 function renderAll(){renderEasy();renderNow();renderLots();renderDays();renderCfg();renderPlan();renderOrd();renderNotes()}
 renderAll();
@@ -629,12 +616,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-clea
   f.querySelectorAll('input:not([type=date]),textarea').forEach(i=>{i.value=''});f.querySelectorAll('select').forEach(x=>{x.selectedIndex=0});
   f.querySelectorAll('input[type=date]').forEach(i=>{i.value=i.id==='mvDate'?addDays(today(),1):i.id==='lotMove'?addDays(today(),n(cfg().dry)):today()});lotCalc();const m=f.querySelector('.msg');if(m)m.textContent='쓴 것을 지웠어요.'});
 lotMv();
-$('uDate').value=addDays(today(),3);
-$('fUrg').addEventListener('submit',async e=>{e.preventDefault();const q=Math.round(n($('uQty').value)),d=$('uDate').value;if(q<=0||!d){$('uMsg').textContent='날짜와 수량을 넣어 주세요.';return}
-  const memo=$('uText').value.trim();
-  if(await send('uMsg',put('notes',newId('u'),{kind:'urgent',place:'사무실',date:d,sets:q,memo,text:`[급한 요청] ${md(d)}까지 ${q}세트${memo?' · '+memo:''}`,at:now()}),'급한 요청을 남겼어요.')){$('uQty').value='';$('uText').value=''}});
-$('eUrg').addEventListener('click',async e=>{const b=e.target.closest('button[data-u]');if(!b)return;const id=b.dataset.id,u=b.dataset.u;
-  if(u==='del'){if(sure(b,'지우기'))await send('uMsg',{type:'del',col:'notes',id},'지웠어요.')}else await send('uMsg',put('notes',id,{ok:u==='ok'}))});
 for(const [i,k] of [['ePk','packDays'],['eBf','buf']])$(i).addEventListener('change',()=>{const v=Math.round(n($(i).value));if(v>=0&&v<=30)send('eMsg',{type:'cfg',data:{[k]:v}},'바꿨어요.')});
 const openFor=h=>{const t=h&&h.length>1&&document.getElementById(h.slice(1));for(let p=t;p&&p.tagName;p=p.parentNode)if(p.tagName==='DETAILS')p.open=true;return t};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){const t=openFor(a.getAttribute('href'));if(t)setTimeout(()=>t.scrollIntoView(),0)}});

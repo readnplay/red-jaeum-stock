@@ -519,11 +519,11 @@ function renderEasy(){
     st=(col,k,v,u,h)=>`<a class="st" href="#${h}" style="--gc:var(--${col})"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${u}</div><div class="go">눌러서 입력 ›</div></a>`,ar='<div class="ar"></div>';
    const pl=by('4'),dr=by('3'),nx=dem[0];
    const bOpen=k=>S.buy.map(d=>d.data).filter(x=>x.kind===k&&!x.done).sort((a,b)=>(a.eta||'9')<(b.eta||'9')?-1:1),rub=bOpen('rubber'),eva=bOpen('eva'),bSum=l=>l.reduce((a,x)=>a+n(x.qty),0),evaOpen=bSum(eva);
-   const bLines=l=>l.length?l.map(x=>`<div class="d"><b class="num">${N(n(x.qty))}</b>세트 분량 · ${md(x.date)} 발주<br>${x.eta?'들어올 예정 <b class="tight">'+md(x.eta)+'</b>'+(x.eta<td?' <b class="bad">(예정일 지남)</b>':''):'<span class="tight">들어올 날짜 미정</span>'}${x.note?'<br>'+esc(x.note):''}</div>`).join(''):'<div class="d bad">진행 중인 발주가 없어요</div>';
+   const bLines=l=>l.length?l.map(x=>`<div class="d"><b class="num">${N(n(x.qty))}</b>세트 분량 · ${md(x.date)} 발주<br>${x.eta?'들어올 예정 <b class="tight">'+md(x.eta)+'</b>'+(x.eta<td?' <b class="bad">(예정일 지남)</b>':''):'<span class="tight">들어올 날짜 미정</span>'}<br><span class="tight">입고 확인 전</span>${x.note?'<br>'+esc(x.note):''}</div>`).join(''):'<div class="d bad">진행 중인 발주가 없어요</div>';
    const sm=(()=>{if(r.direct==null||r.recDays<3)return null;const per=r.direct+r.cpAvg,w=(wh||0)+evaOpen;if(!r.outDay)return{far:1,ok:1};const out=addDays(r.outDay,Math.floor(w/per)),need=addDays(out,-(dry+pk+bf)),ord=addDays(need,-n(c.lead));return{out,need,ord,ok:ord>td}})();
    const smC=!sm?'':`<div class="d"><b class="${sm.ok?'ok':'bad'}" style="font-size:15px">${sm.ok?'충분해요':'보충이 필요해요'}</b></div><div class="d">창고 기준 재고 소진 예상<br><b class="tight" style="font-size:15px">${sm.far?'120일 뒤 ('+md(addDays(td,120))+' 이후)':md(sm.out)+' 무렵'}</b></div>`+(sm.far?'':`<div class="d">창고 보충은 늦어도<br><b>${sm.need<=td?'지금 바로':md(sm.need)+'까지'}</b><br>주문은 <b>${sm.ord<=td?'지금 바로':md(sm.ord)+'까지'}</b></div>`);
    $('eTop').innerHTML='';
-   $('eIn').innerHTML='<div class="fl up">'+st('teal','발주 ㉮ 고무자석<br>(지구마그넷)',N(bSum(rub)),'세트 분량 · 진행 중 '+rub.length+'건'+bLines(rub),'buy')+ar+st('teal','발주 ㉯ EVA 작업<br>(한성스폰지)',N(evaOpen),'세트 분량 · 진행 중 '+eva.length+'건'+bLines(eva),'buy')+ar+'<div class="to">① 창고로<br>들어와요</div></div><div class="fl">'
+   $('eIn').innerHTML='<div class="fl up">'+st('teal','발주 ㉮ 고무자석<br>(지구마그넷)',N(bSum(rub)),'세트 분량 · 진행 중 '+rub.length+'건'+bLines(rub),'buy')+ar+st('teal','발주 ㉯ EVA 작업<br>(한성스폰지)',N(evaOpen),'세트 분량 · 진행 중 '+eva.length+'건'+bLines(eva),'buy')+ar+'<div class="to">① 창고로 <br>들어와요</div></div><div class="fl">'
     +st('line','① 창고<br>(널기 전)',wh==null?'—':N(wh),(wh==null?'아직 안 넣음 (0으로 계산)':'세트 · '+(+n(c.whRed))+'박스')+smC,'fWh')+ar
     +st('yel','② 공장<br>냄새 빼는 중',N(r.dryPlan+r.drying),'세트'+(pl.length?`<div class="d">널 예정 <b>${N(r.dryPlan)}</b> · ${pl.map(x=>x.note.replace('이에요','')).join(', ')}</div>`:'')+(r.drying?`<div class="d">하는 중 <b>${N(r.drying)}</b></div>`:'')+dts(pl.concat(dr)),'slotF')+ar
     +st('yel','③ 공장<br>포장 대기 중',N(r.ready),'세트'+dts(by('2')),'slotF')+ar
@@ -558,9 +558,9 @@ function renderEasy(){
 function renderBuy(){
   if(inside('buyList'))return;
   const kn={rubber:'고무자석 발주 · 지구마그넷',eva:'EVA 작업 지시 · 한성스폰지'},l=S.buy.slice().sort((a,b)=>(!!a.data.done-!!b.data.done)||((a.data.date||'')<(b.data.date||'')?1:-1));
-  $('buyList').innerHTML=l.length?l.map(d=>{const x=d.data,id=esc(d.id);return `<div class="box" style="${x.done?'opacity:.6':''}"><b>${kn[x.kind]||''}</b> · ${md(x.date)} 발주${x.done?' · <b class="ok">'+(x.doneDate?md(x.doneDate)+' ':'')+'받았어요</b>':''}${x.note?' · '+esc(x.note):''}
+  $('buyList').innerHTML=l.length?l.map(d=>{const x=d.data,id=esc(d.id);return `<div class="box" style="${x.done?'opacity:.6':''}"><b>${kn[x.kind]||''}</b> · ${md(x.date)} 발주${x.done?' · <b class="ok">'+(x.doneDate?md(x.doneDate)+' ':'')+'입고 확인</b>':' · <b class="tight">입고 확인 전</b>'}${x.note?' · '+esc(x.note):''}
     <div class="row" style="margin-top:8px"><label class="f">수량 (세트 분량)<input type="number" min="1" inputmode="numeric" value="${n(x.qty)}" data-b="qty" data-id="${id}"></label><label class="f">들어올 예정일<input type="date" value="${esc(x.eta||'')}" data-b="eta" data-id="${id}"></label></div>
-    <div class="btns"><button type="button" class="teal" data-b="${x.done?'undo':'done'}" data-id="${id}">${x.done?'되돌리기 (아직 안 받았어요)':'받았어요 (끝)'}</button><button type="button" class="ghost" data-b="del" data-id="${id}">지우기</button></div></div>`}).join(''):'<p class="mute">아직 넣은 발주가 없어요.</p>';
+    <div class="btns"><button type="button" class="teal" data-b="${x.done?'undo':'done'}" data-id="${id}">${x.done?'되돌리기 (아직 안 받았어요)':'입고 확인했어요 (끝)'}</button><button type="button" class="ghost" data-b="del" data-id="${id}">지우기</button></div></div>`}).join(''):'<p class="mute">아직 넣은 발주가 없어요.</p>';
 }
 function renderAll(){renderEasy();renderBuy();renderNow();renderLots();renderDays();renderCfg();renderPlan();renderOrd();renderNotes()}
 renderAll();

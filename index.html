@@ -294,7 +294,7 @@ function renderNow(){
   $('zM').innerHTML=`<div class="v num">${N(r.packed)}<span class="s"> 세트 포장 끝</span></div><div class="s">${fac?'다음 이동: '+md(fac.moveDate)+' · '+N(n(fac.qty))+'세트':'잡힌 이동 예정일이 없어요'}</div>`;
   $('zO').innerHTML=tile('지금 쓸 수 있는 재고',r.office==null?'—':N(r.office),r.office==null?'아래에 센 수를 넣어 주세요':'세트'+(r.officeOut&&r.officeOut!==r.outDay?' · 사무실 재고는 '+md(r.officeOut)+'에 비어요':''));
   $('zS').innerHTML=`<div class="pair"><div><div class="s">쿠팡 로켓 출고 예정</div><div class="v num">${N(r.planOpen)}</div><div class="s">${nx?'세트 · 다음 '+md(nx.date):'세트'}</div></div>
-      <div><div class="s">하루 평균 직접 판매</div><div class="v num">${r.direct==null?'—':N(r.direct)}</div><div class="s">${r.direct==null?'판매 기록이 없어요':'세트 (최근 7일, 자동)'}</div></div></div>
+      <div><div class="s">하루 평균 네이버/지마켓 등 판매</div><div class="v num">${r.direct==null?'—':N(r.direct)}</div><div class="s">${r.direct==null?'판매 기록이 없어요':'세트 (최근 7일, 자동)'}</div></div></div>
       <div class="s" style="margin-top:6px">참고: 쿠팡 로켓 주문 최근 30일 ${N(r.ordOpen)}세트 (계산에 안 넣어요)</div>`;
   if(r.proj.length){
     const mx=Math.max(1,...r.proj.map(p=>p.tot));

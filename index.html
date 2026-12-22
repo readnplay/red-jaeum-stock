@@ -85,7 +85,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 .arrow.mv{--ac:var(--teal)}.arrow.sell{--ac:var(--red)}.arrow.sell::after{display:none}
 .arrow .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 #top{margin-bottom:12px}
-.glance.two{grid-template-columns:repeat(2,minmax(0,1fr))}.glance.two .k{min-height:0}
+.ref{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px}.ref h3{margin:0 0 8px;font-size:16px}.ref .s{font-size:13px;color:var(--mute);font-weight:400}.ref .s b{color:var(--ink)}.refg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.refc{background:var(--card);border-radius:12px;padding:10px;text-align:center}.refc .k{font-size:15px}.refc .v{font-size:26px;line-height:1.15}.refc .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}.refc .ol{margin-top:6px;text-align:start;border-top:1px solid var(--line);padding-top:6px}
 .facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;font-size:14px;color:var(--mute)}.facts span{background:var(--card);border-radius:99px;padding:5px 12px}.facts b{color:var(--ink)}
 .glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .glance a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:12px;padding:8px 6px;text-align:center;border-top:5px solid var(--gc)}
@@ -107,7 +107,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 <h2>지금 재고와 앞으로</h2>
 <div class="tiles" id="top"></div>
 <div class="glance" id="glance"></div>
-<div class="glance two" id="rk"></div>
+<div class="ref" id="rk"></div>
 <div class="facts" id="facts"></div>
 <div id="alerts"></div>
 <div class="flow">
@@ -242,7 +242,7 @@ const n=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
 const N=v=>Math.round(v).toLocaleString('ko-KR');
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const now=()=>new Date().toISOString();
-const S={auto:{},cfg:{},lots:[],days:[],plan:[],orders:[],notes:[],ready:false,v:-1};
+const S={recent:[],auto:{},cfg:{},lots:[],days:[],plan:[],orders:[],notes:[],ready:false,v:-1};
 const arr=o=>Object.entries(o||{}).map(([id,data])=>({id,data}));
 
 const t0=today();
@@ -330,9 +330,13 @@ function renderNow(){
    +g('red','coupang','쿠팡 로켓<br>이제 포장해야 할 주문',N(r.cpOpen),'세트 · 가용 재고에서 뺌'+(nx?`<br>다음 출고 <b>${md(nx.date)}</b>`:''))
    +g('line','coupang','쿠팡 로켓 포장 완료<br>(참고)',N(r.planPacked),'세트 · 가용 재고와 상관없음'+(nxP?`<br>다음 출고 <b>${md(nxP.date)}</b>`:''))
    +g('teal','coupang','위킵<br>입고 예정',N(r.wkOpen+r.wkPacked),'세트'+(r.wkPacked?` · 그중 포장 완료 ${N(r.wkPacked)}`:'')+(r.wkOpen?' · 가용 재고에서 뺌':'')+(nxW?`<br>다음 입고 <b>${md(nxW.date)}</b>`:''));
-  {const acc=(k,name)=>{const o=S.orders.filter(x=>x.data[k]>0).sort((a,b)=>a.id<b.id?1:-1),sum=o.reduce((a,x)=>a+x.data[k],0);
-    return g('red','coupang',`쿠팡 로켓 주문 · <b style="color:var(--ink)">${name} 계정</b> (자동, 최근 30일)`,N(sum),'세트'+(o[0]?`<br>최근 주문 <b>${md(o[0].id)} ${N(o[0].data[k])}세트</b>`+(o[1]?` · 그 전 ${md(o[1].id)} ${N(o[1].data[k])}세트`:''):'<br>최근 30일 주문 없음'))};
-   $('rk').innerHTML=acc('g','가온텍')+acc('r','리드앤플레이')}
+  {const acc=(k,name)=>{const rc=S.recent.filter(o=>o.acc===k),rsum=rc.reduce((a,o)=>a+n(o.qty),0),last=rc.sort((a,b)=>a.date<b.date?1:-1)[0];
+    const op=S.pushed?S.orders.filter(o=>o.data.acc===k).sort((a,b)=>a.data.date<b.data.date?-1:1):null,osum=op?op.reduce((a,o)=>a+o.data.sets,0):0;
+    return `<div class="refc"><div class="k"><b>${name} 계정</b></div><div class="pair"><div><div class="s">최근 30일 입고 수량</div><div class="v num">${N(rsum)}</div><div class="s">세트${last?` · 마지막 ${md(last.date)}`:''}</div></div>
+      <div><div class="s">남은 주문 수량 (아직 입고 전)</div><div class="v num">${op?N(osum):'—'}</div><div class="s">${op?'세트 · '+op.length+'건':'아직 못 받아왔어요'}</div></div></div>
+      ${op&&op.length?'<div class="s ol">'+op.map(o=>`입고 예정 <b>${md(o.data.date)}</b> · ${esc(o.data.center)} · <b>${N(o.data.sets)}세트</b>`).join('<br>')+'</div>':''}</div>`};
+   const t=S.pushed&&new Date(S.ordAt);
+   $('rk').innerHTML=`<h3>참고사항 · 쿠팡 로켓 주문 <span class="s">(가용 재고 계산과 상관없음${t?` · 남은 주문은 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 기준`:''})</span></h3><div class="refg">${acc('g','가온텍')+acc('r','리드앤플레이')}</div>`}
   {const f7=addDays(td,-8),w=S.days.filter(d=>d.id>f7&&d.id<td),av=k=>+(w.reduce((a,d)=>a+n(d.data[k]),0)/7).toFixed(1),y=S.days.find(d=>d.id===addDays(td,-1)),t=new Date();
    $('facts').innerHTML=[`기준 <b>${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</b>`,
     r.direct==null?'':`하루 평균 판매 <b>${N(r.direct)}세트</b> (네이버 ${av('naver')} · 지마켓 ${av('gmarket')} · 그 밖 ${av('other')}, 최근 7일)`,
@@ -388,12 +392,12 @@ function renderPlan(){
   $('planDone').innerHTML=done.length?done.map(p=>{const x=p.data;return `<div class="item office" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(n(x.sets))}세트</span><span class="tag">${md(x.doneDate)} 보냄</span></div><div class="btns"><button class="ghost" data-act="unsent">보냄 취소</button></div></div>`}).join(''):'<p class="mute">아직 없어요.</p>';
 }
 const accName=a=>a==='r'?'리드앤플레이':'가온텍';
-const ordLabel=o=>`${accName(o.data.acc)} · ${md(o.data.date)} · ${N(o.data.sets)}세트 · 발주 ${o.data.po}`;
+const ordLabel=o=>`${accName(o.data.acc)} · ${md(o.data.date)} · ${N(o.data.sets)}세트 · ${o.data.center?o.data.center+' · ':''}발주 ${o.data.po}`;
 function renderOrd(){
-  {const t=S.ordAt&&new Date(S.ordAt);$('ordAt').textContent=t?`${S.pushed?'쿠팡 새벽 작업이':'매출 실적에서'} ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}에 가져온 주문이에요.${S.pushed?'':' (최근 30일)'}`:''}
+  {const t=S.ordAt&&new Date(S.ordAt);$('ordAt').textContent=t?`${S.pushed?'아직 입고 전인 주문이에요. 쿠팡 발주 자료에서':'매출 실적에서'} ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}에 가져온 주문이에요.${S.pushed?'':' (최근 30일)'}`:''}
   const used=new Set(S.plan.map(p=>p.data.ref).filter(Boolean));
   const o=S.orders.slice().sort((a,b)=>a.data.date<b.data.date?1:-1);
-  $('ordList').innerHTML=o.length?o.map(p=>{const pl=S.plan.find(x=>x.data.ref===p.id)?.data;return `<div class="item ${pl?'office':''}" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(p.data.sets)}세트</span><span class="tag">${md(p.data.date)} · ${accName(p.data.acc)}</span></div><div class="mute">발주 ${esc(p.data.po)}${pl?` · <b style="color:var(--teal)">출고 예정에 넣음: ${N(n(pl.sets))}세트 · ${md(pl.date)}</b>`:''}</div>${pl?'':'<div class="btns"><button data-act="pick">이 주문으로 출고 예정 넣기</button></div>'}</div>`}).join(''):'<p class="mute">들어와 있는 주문이 없어요.</p>';
+  $('ordList').innerHTML=o.length?o.map(p=>{const pl=S.plan.find(x=>x.data.ref===p.id)?.data;return `<div class="item ${pl?'office':''}" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(p.data.sets)}세트</span><span class="tag">${md(p.data.date)} · ${accName(p.data.acc)}</span></div><div class="mute">발주 ${esc(p.data.po)}${p.data.center?' · '+esc(p.data.center):''}${pl?` · <b style="color:var(--teal)">출고 예정에 넣음: ${N(n(pl.sets))}세트 · ${md(pl.date)}</b>`:''}</div>${pl?'':'<div class="btns"><button data-act="pick">이 주문으로 출고 예정 넣기</button></div>'}</div>`}).join(''):'<p class="mute">들어와 있는 주문이 없어요.</p>';
   if(document.activeElement!==$('pRef')){const v=$('pRef').value;$('pRef').innerHTML='<option value="">직접 입력 (주문 선택 안 함)</option>'+o.filter(x=>!used.has(x.id)).map(x=>`<option value="${esc(x.id)}">${esc(ordLabel(x))}</option>`).join('');$('pRef').value=[...$('pRef').options].some(z=>z.value===v)?v:''}
 }
 function renderNotes(){
@@ -409,7 +413,7 @@ renderAll();
 /* 서버와 주고받기 */
 function take(st){
   if(st.v===S.v&&S.ready)return;
-  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};S.days=arr(S.auto.days);S.plan=arr(st.plan);S.pushed=!!st.cpOrders;S.ordAt=(st.cpOrders||S.auto).at;S.orders=Object.entries(st.cpOrders?st.cpOrders.list:S.auto.orders||{}).filter(([,o])=>st.cpOrders||o.date>addDays(today(),-30)).map(([id,o])=>({id,data:{date:o.date,sets:n(o.qty),acc:o.acc,po:o.po,g:o.acc==='g'?n(o.qty):0,r:o.acc==='r'?n(o.qty):0}}));S.notes=arr(st.notes);
+  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};S.days=arr(S.auto.days);S.plan=arr(st.plan);S.recent=Object.values(S.auto.orders||{}).filter(o=>o.date>addDays(today(),-30));S.pushed=!!st.cpOrders;S.ordAt=(st.cpOrders||S.auto).at;S.orders=Object.entries(st.cpOrders?st.cpOrders.list:S.auto.orders||{}).filter(([,o])=>st.cpOrders||o.date>addDays(today(),-30)).map(([id,o])=>({id,data:{date:o.date,sets:n(o.qty),acc:o.acc,po:o.po,center:o.center||'',g:o.acc==='g'?n(o.qty):0,r:o.acc==='r'?n(o.qty):0}}));S.notes=arr(st.notes);
   const first=!S.ready;S.ready=true;renderAll();
   
 }

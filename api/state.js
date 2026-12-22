@@ -77,7 +77,7 @@ function apply(st, op) {
       const date = /^\d{4}-\d{2}-\d{2}$/.test(o.date) ? o.date : '', qty = Math.round(Number(o.qty) || 0);
       if (!po || !date || qty <= 0) continue;
       const id = acc + '-' + po + '-' + date;
-      (list[id] || (list[id] = { acc, po, date, qty: 0 })).qty += qty;
+      (list[id] || (list[id] = { acc, po, date, qty: 0, center: String(o.center || '').slice(0, 20) })).qty += qty;
     }
     st.cpOrders = { at: new Date().toISOString(), list };
     return true;

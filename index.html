@@ -135,7 +135,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 <label class="f">단위<select id="mvUnit"><option value="row">열</option><option value="set">세트</option></select></label>
 <label class="f">옮길 날<input type="date" id="mvDate" required></label>
 </div>
-<div class="btns"><button class="teal">이동 예정 넣기</button></div>
+<div class="btns"><button class="teal">이동 예정 넣기</button><button class="ghost" type="button" data-clear>쓴 것 지우기</button></div>
 <p class="msg" id="mvMsg"></p>
 </form><div class="list in" id="lotPacked"></div></div></div>
 <div class="zone oz" id="office"><h3>사무실 구역</h3><div class="tiles one" id="zO"></div><div id="slotO"></div></div>
@@ -159,7 +159,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 <label class="f">널어 놓은 날<input type="date" id="lotIn" required></label>
 </div>
 <p class="mute" id="lotCalc"></p>
-<div class="btns"><button>넣기</button></div>
+<div class="btns"><button>넣기</button><button class="ghost" type="button" data-clear>쓴 것 지우기</button></div>
 <p class="msg" id="lotMsg"></p>
 </form>
 <div class="list" id="lotList"></div>
@@ -207,7 +207,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 <label class="f">상태<select id="pSt"><option value="todo">이제 포장해야 할 주문</option><option value="packed">포장 완료 (참고)</option></select></label>
 <label class="f">메모 (선택)<input id="pNote" placeholder="예: 평택센터"></label>
 </div>
-<div class="btns"><button>출고 예정 넣기</button></div>
+<div class="btns"><button>출고 예정 넣기</button><button class="ghost" type="button" data-clear>쓴 것 지우기</button></div>
 <p class="msg" id="pMsg"></p>
 </form>
 <div class="list" id="planList"></div>
@@ -490,6 +490,9 @@ $('fNote').addEventListener('submit',async e=>{e.preventDefault();const t=$('nTe
 try{const p=localStorage.getItem('rnp-red-place');if(p)$('nPlace').value=p}catch(e){}
 $('nPlace').addEventListener('change',()=>{try{localStorage.setItem('rnp-red-place',$('nPlace').value)}catch(e){}});
 
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-clear]');if(!b)return;const f=b.closest('form');
+  f.querySelectorAll('input:not([type=date]),textarea').forEach(i=>{i.value=''});f.querySelectorAll('select').forEach(x=>{x.selectedIndex=0});
+  f.querySelectorAll('input[type=date]').forEach(i=>{i.value=i.id==='mvDate'?addDays(today(),1):today()});lotCalc();const m=f.querySelector('.msg');if(m)m.textContent='쓴 것을 지웠어요.'});
 pull();
 setInterval(()=>{if(!document.hidden)pull()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});

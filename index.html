@@ -144,7 +144,8 @@ details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;paddi
 <form id="fBuy">
 <div class="row">
 <label class="f">무엇을<select id="bKind"><option value="rubber">고무자석 발주 (지구마그넷)</option><option value="eva">EVA 작업 지시 (한성스폰지)</option></select></label>
-<label class="f">수량 (세트 분량)<input type="number" id="bQty" min="1" inputmode="numeric" placeholder="예: 2000" required></label>
+<label class="f">수량 (세트 분량 · 고무자석은 자음판 기준)<input type="number" id="bQty" min="1" inputmode="numeric" placeholder="예: 2000" required></label>
+<label class="f">모음판 수량 (세트 분량 · 고무자석만)<input type="number" id="bQty2" min="0" inputmode="numeric" placeholder="예: 6100"></label>
 </div>
 <div class="row" style="margin-top:10px">
 <label class="f">발주한 날<input type="date" id="bDate" required></label>
@@ -344,6 +345,7 @@ function compute(){
     if(rn>=10){r.cP=rs.map((v,i)=>rc[i]?v/rc[i]:(rs[0]+rs[1]+rs[2])/rn);r.cpAvg=(rs[0]+rs[1]+rs[2])/rn;r.histR=rn;r.cRate=d=>r.cP[part(d)]}}
   if(r.histR>=45){const m={},a=[];S.days.forEach(d=>{m[d.id]=sold(d.data)});for(let x=addDays(td,-r.histR);x<td;x=addDays(x,1)){const o=(S.auto.rocket||{})[x];a.push((m[x]||0)+(o?n(o.g)+n(o.r):0))}
     let sum=0,lo=1e9,hi=0;for(let i=0;i<a.length;i++){sum+=a[i];if(i>=30)sum-=a[i-30];if(i>=29){lo=Math.min(lo,sum);hi=Math.max(hi,sum)}}if(lo>0&&hi>0){r.lo30=lo;r.hi30=hi}}
+  {const f=addDays(td,-91),b=Object.entries(S.auto.blue||{}).filter(([d])=>d>f&&d<td),b0=b.reduce((a,[d])=>d<a?d:a,td),bn=diff(b0,td);r.bAvg=bn>=7?b.reduce((a,[,q])=>a+n(q),0)/bn:0;r.histB=bn}
   r.run=(d,w)=>{for(let i=0;i<500&&w>0;i++){w-=r.dRate(d)+r.cRate(d);if(w>0)d=addDays(d,1)}return d};
   r.total=(r.office||0)+r.drying+r.ready+r.packed;r.avail=r.total-r.planOpen;r.availPre=r.avail-r.cpUnconf;
   r.proj=[];r.outDay=null;r.officeOut=null;
@@ -535,8 +537,12 @@ function renderEasy(){
    const bLines=l=>l.length?l.map(x=>`<div class="d"><b class="num">${N(n(x.qty))}</b>세트 분량 · ${md(x.date)} 발주<br>${x.eta?'들어올 예정 <b class="tight">'+md(x.eta)+'</b>'+(x.eta<td?' <b class="bad">(예정일 지남)</b>':''):'<span class="tight">들어올 날짜 미정</span>'}<br><span class="tight">입고 확인 전</span>${x.note?'<br>'+esc(x.note):''}</div>`).join(''):'<div class="d bad">진행 중인 발주가 없어요</div>';
    const sm=(()=>{if(r.direct==null||r.recDays<3)return null;const per=r.direct+r.cpAvg,w=(wh||0)+evaOpen;if(!r.outDay)return{far:1,ok:1};const out=r.run(r.outDay,w),pool=r.total+r.dryPlan+w,ed=r.hi30?addDays(td,Math.floor(pool/(r.hi30/30))):out,late=r.lo30?addDays(td,Math.floor(pool/(r.lo30/30))):out,early=ed<out?ed:out,need=addDays(early,-(dry+pk+bf)),ord=addDays(need,-n(c.lead));return{out,early,late,need,ord,ok:ord>td}})();
    const smC=!sm?'':`<div class="d"><b class="${sm.ok?'ok':'bad'}" style="font-size:15px">${sm.ok?'충분해요':'보충이 필요해요'}</b></div><div class="d">창고 기준 재고 소진 예상<br><b class="tight" style="font-size:15px">${sm.far?'120일 뒤 ('+md(addDays(td,120))+' 이후)':md(sm.out)+' 무렵'}</b>${!sm.far&&sm.early<sm.out?'<br>많이 나가면 <b>'+md(sm.early)+'</b>':''}</div>`+(sm.far?'':`<div class="d">창고 보충은 늦어도<br><b>${sm.need<=td?'지금 바로':md(sm.need)+'까지'}</b><br>주문은 <b>${sm.ord<=td?'지금 바로':md(sm.ord)+'까지'}</b></div>`);
+   const rb=(()=>{if(!sm)return null;const hi=r.hi30?r.hi30/30:r.direct+r.cpAvg,red0=sm.far?addDays(td,120):sm.early,j=bSum(rub),v=rub.reduce((a,x)=>a+n(x.vq),0),
+     end=p=>{let d=td;for(let i=0;i<900;i++){p-=r.bAvg+(d>=red0?hi:0);if(p<=0)break;d=addDays(d,1)}return d},jo=end(j),vo=v?end(v):null,first=vo&&vo<jo?vo:jo,ord=addDays(first,-(n(c.lead)+dry+pk+bf));
+     return{hi,red0,j,v,jo,vo,ord,ok:ord>td}})();
+   const rbC=!rb?'':`<div class="d"><b class="${rb.ok?'ok':'bad'}" style="font-size:15px">${rb.ok?'발주 아직 괜찮아요':'발주가 필요해요'}</b><br>다음 고무자석 발주는<br><b class="tight" style="font-size:15px">${rb.ord<=td?'지금 바로':md(rb.ord)+'까지'}</b></div>`;
    $('eTop').innerHTML='';
-   $('eIn').innerHTML='<div class="fl">'+st('teal','발주 ㉮ 고무자석<br>(지구마그넷)',N(bSum(rub)),'세트 분량 · 진행 중 '+rub.length+'건'+bLines(rub),'buy')+ar+st('teal','발주 ㉯ EVA 작업<br>(한성스폰지)',N(evaOpen),'세트 분량 · 진행 중 '+eva.length+'건'+bLines(eva),'buy')+ar
+   $('eIn').innerHTML='<div class="fl">'+st('teal','발주 ㉮ 고무자석<br>(지구마그넷)',N(bSum(rub)),'세트 분량 · 진행 중 '+rub.length+'건'+rbC+bLines(rub),'buy')+ar+st('teal','발주 ㉯ EVA 작업<br>(한성스폰지)',N(evaOpen),'세트 분량 · 진행 중 '+eva.length+'건'+bLines(eva),'buy')+ar
     +st('line','① 창고<br>(널기 전)',wh==null?'—':N(wh),(wh==null?'아직 안 넣음 (0으로 계산)':'세트 · '+(+n(c.whRed))+'박스')+smC,'fWh')+ar
     +st('yel','② 공장<br>냄새 빼는 중',N(r.dryPlan+r.drying),'세트'+(pl.length?`<div class="d">널 예정 <b>${N(r.dryPlan)}</b> · ${pl.map(x=>x.note.replace('이에요','')).join(', ')}</div>`:'')+(r.drying?`<div class="d">하는 중 <b>${N(r.drying)}</b></div>`:'')+dts(pl.concat(dr)),'slotF')+'<div class="ar dn"></div></div><div class="fl">'
     +st('yel','③ 공장<br>포장 대기 중',N(r.ready),'세트'+dts(by('2')),'slotF')+ar
@@ -562,6 +568,7 @@ function renderEasy(){
        row('창고 기준 재고 소진 예상',`<b>${md(out)}</b> 무렵 (②~⑤ ${N(r.total+r.dryPlan)}세트 + 창고 ${wh==null?'<b class="tight">아직 안 넣어서 0으로 봤어요</b>':N(wh)+'세트'} + EVA 작업 지시 ${N(evaOpen)}세트 · 남은 쿠팡 주문도 뺐어요)`+(eva.some(x=>!x.eta)?'<br><b class="tight">EVA 작업 중 들어올 날짜가 미정인 것이 있어요</b>':'')+(eva.some(x=>x.eta&&addDays(x.eta,proc)>out)?'<br><b class="bad">EVA 작업이 늦게 들어와서 그 전에 잠깐 비는 날이 생길 수 있어요</b>':''));
        if(r.hi30)row('범위 (기록이 흔들리는 만큼)',`30일 동안 가장 많이 나간 때 <b>${N(r.hi30)}세트</b>처럼 나가면 <b class="tight">${md(early)}</b> 무렵 · 가장 적게 나간 때 <b>${N(r.lo30)}세트</b>처럼 나가면 <b>${md(late)}</b> 무렵<br><span class="s">아래 보충 날짜와 주문 날짜, '충분해요' 판정은 <b>많이 나가는 쪽(더 이른 날짜)</b>을 기준으로 잡았어요.</span>`);
        row('발주해 둔 것',`고무자석(지구마그넷) <b>${N(bSum(rub))}세트 분량</b> ${rub.length}건 · EVA 작업(한성스폰지) <b>${N(evaOpen)}세트 분량</b> ${eva.length}건<br>EVA 작업 지시분만 재고에 더했어요. 고무자석은 EVA 작업의 재료라 두 번 세지 않으려고 더하지 않았어요.`);
+       if(rb)row('고무자석 발주가 필요한가요',`<b class="${rb.ok?'ok':'bad'}">${rb.ok?'아직 괜찮아요':'발주가 필요해요'}</b> · 다음 고무자석 발주는 늦어도 <b class="tight">${rb.ord<=td?'지금 바로':md(rb.ord)+'까지'}</b><br>고무자석은 빨강자음 세트와 파랑자음 세트가 같이 써요 (둘 다 자음판 2장 + 모음판 1장). 빨강자음 하루 약 ${N(rb.hi)}세트(많이 나갈 때 기준) + 파랑자음 하루 약 ${(r.bAvg).toFixed(1)}세트(최근 ${r.histB}일 기록)<br>자음판 고무자석 <b>${N(rb.j)}세트 분량</b>은 <b>${md(rb.jo)}</b> 무렵까지`+(rb.vo?` · 모음판 고무자석 <b>${N(rb.v)}세트 분량</b>은 <b>${md(rb.vo)}</b> 무렵까지`:' · 모음판 수량은 안 넣었어요')+`<br><span class="s">빨강자음은 지금 있는 재고와 EVA 작업분이 떨어지는 ${md(rb.red0)}부터 새 고무자석을 쓰고, 파랑자음은 재고를 따로 세지 않아서 오늘부터 쓴다고 넉넉하게 봤어요. 발주에서 판매까지 ${n(c.lead)+proc}일을 뺐어요. 숫자·영어 자석글자가 쓰는 양은 아직 안 넣었어요. 발주한 고무자석이 실제로 들어왔는지는 확인 전이에요.</span>`);
        row('창고에 보충돼야 하는 날',`늦어도 ${by(need)} 창고에 들어와야 끊기지 않아요`);
        row('그러려면 주문은',`${by(ord)} 해야 해요`+(gap>0?`<br><b class="bad">오늘 주문해도 ${md(can)}부터 팔 수 있어서 약 ${gap}일(약 ${N(gap*per)}세트) 비어요</b>`:''));
        const q=m=>{const x=per*30*m;return `<b>${N(x)}세트</b> (빨간 자음 ${Math.ceil(x/40)}박스 + 파란 모음 ${Math.ceil(x/100)}박스 · ${Math.ceil(x/capS)}번에 나눠 널기)`};
@@ -679,7 +686,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-clea
   f.querySelectorAll('input[type=date]').forEach(i=>{i.value=i.id==='bEta'?'':i.id==='mvDate'?addDays(today(),1):i.id==='lotMove'?addDays(today(),n(cfg().dry)):today()});lotCalc();const m=f.querySelector('.msg');if(m)m.textContent='쓴 것을 지웠어요.'});
 lotMv();
 $('fBuy').addEventListener('submit',async e=>{e.preventDefault();const q=Math.round(n($('bQty').value)),d=$('bDate').value;if(q<=0||!d){$('bMsg').textContent='수량과 발주한 날을 넣어 주세요.';return}
-  if(await send('bMsg',put('buy',newId('b'),{kind:$('bKind').value,qty:q,date:d,eta:$('bEta').value||'',note:$('bNote').value.trim(),at:now()}),N(q)+'세트 분량 발주를 넣었어요.')){$('bQty').value='';$('bNote').value='';$('bEta').value=''}});
+  if(await send('bMsg',put('buy',newId('b'),{kind:$('bKind').value,qty:q,vq:$('bKind').value==='rubber'?Math.round(n($('bQty2').value)):0,date:d,eta:$('bEta').value||'',note:$('bNote').value.trim(),at:now()}),N(q)+'세트 분량 발주를 넣었어요.')){$('bQty').value='';$('bQty2').value='';$('bNote').value='';$('bEta').value=''}});
 $('buyList').addEventListener('click',async e=>{const b=e.target.closest('button[data-b]');if(!b)return;const id=b.dataset.id,k=b.dataset.b;
   if(k==='del'){if(sure(b,'지우기'))await send('bMsg',{type:'del',col:'buy',id},'지웠어요.')}else await send('bMsg',put('buy',id,k==='done'?{done:true,doneDate:today()}:{done:false,doneDate:''}),k==='done'?'받은 것으로 바꿨어요. 창고 박스 수도 다시 넣어 주세요.':'되돌렸어요.')});
 $('buyList').addEventListener('change',async e=>{const i=e.target.closest('input[data-b]');if(!i)return;const k=i.dataset.b;if(k==='qty'&&Math.round(n(i.value))<=0)return;await send('bMsg',put('buy',i.dataset.id,k==='qty'?{qty:Math.round(n(i.value))}:{eta:i.value||''}),'고쳤어요.')});

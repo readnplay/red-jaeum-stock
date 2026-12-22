@@ -41,8 +41,9 @@ async function fetchSales() {
   const h = rows[0], ix = n => h.indexOf(n);
   const [D, C, P, V, Q, K] = ['날짜', '판매처', '제품', '세부분류', '수량', '주문키'].map(ix);
   if ([D, C, P, V, Q, K].includes(-1)) throw new Error('sales columns');
-  const days = {}, rocket = {}, ord = {};
+  const days = {}, rocket = {}, ord = {}, blue = {};
   for (const x of rows.slice(1)) {
+    if (x[P] === '자석글자 한글' && x[V] === '파랑자음' && x[D] >= from) { blue[x[D]] = (blue[x[D]] || 0) + (Number(x[Q]) || 0); continue; }
     if (x[P] !== '자석글자 한글' || x[V] !== '빨강자음' || !(x[D] >= from)) continue;
     const q = Number(x[Q]) || 0, ch = x[C];
     if (ch === '쿠팡로켓') { // 주문키 'R:계정:...' 에서 계정을 읽어요
@@ -56,10 +57,10 @@ async function fetchSales() {
     const d = days[x[D]] || (days[x[D]] = { naver: 0, gmarket: 0, other: 0 });
     if (ch === '네이버' || ch === 'N배송') d.naver += q; else if (ch === '지마켓') d.gmarket += q; else d.other += q;
   }
-  return { ver: 4, days, rocket, orders: ord, from, at: new Date().toISOString() };
+  return { ver: 5, days, rocket, blue, orders: ord, from, at: new Date().toISOString() };
 }
 async function syncIfStale(st) {
-  if (st.auto && st.auto.ver === 4 && st.auto.at && Date.now() - Date.parse(st.auto.at) < 10 * 60e3) return st;
+  if (st.auto && st.auto.ver === 5 && st.auto.at && Date.now() - Date.parse(st.auto.at) < 10 * 60e3) return st;
   try {
     const auto = await fetchSales();
     const next = { ...st, auto, v: st.v + 1 };

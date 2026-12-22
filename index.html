@@ -339,7 +339,8 @@ function renderNow(){
     const op=S.pushed?S.orders.filter(o=>o.data.acc===k).sort((a,b)=>a.data.date<b.data.date?-1:1):null,osum=op?op.reduce((a,o)=>a+o.data.sets,0):0;
     return `<div class="refc"><div class="k"><b>${name} 계정</b></div><div class="pair"><div><div class="s">최근 30일 입고 수량</div><div class="v num">${N(rsum)}</div><div class="s">세트${last?` · 마지막 ${md(last.date)}`:''}</div></div>
       <div><div class="s">남은 주문 수량 (아직 입고 전)</div><div class="v num">${op?N(osum):'—'}</div><div class="s">${op?'세트 · '+op.length+'건':'아직 못 받아왔어요'}</div></div></div>
-      ${op&&op.length?'<div class="s ol">'+op.map(o=>`입고 예정 <b>${md(o.data.date)}</b> · ${esc(o.data.center)} · <b>${N(o.data.sets)}세트</b>`).join('<br>')+'</div>':''}</div>`};
+      ${op&&op.length?'<div class="s ol">'+op.map(o=>{const ps=S.plan.filter(p=>p.data.ref===o.id),ch=(x,y)=>x!==y?' style="color:var(--yel)"':'';
+        return `쿠팡 주문: 입고 예정 <b>${md(o.data.date)}</b> · ${esc(o.data.center)} · <b>${N(o.data.sets)}세트</b><br>`+(ps.length?ps.map(p=>{const x=p.data;return `&nbsp;&nbsp;→ 직원 조정: <b${ch(x.date,o.data.date)}>${md(x.date)}</b> · <b${ch(x.center||'',o.data.center||'')}>${esc(x.center||'센터 안 적음')}</b> · <b${ch(n(x.sets),n(o.data.sets))}>${N(n(x.sets))}세트</b>${x.date===o.data.date&&(x.center||'')===(o.data.center||'')&&n(x.sets)===n(o.data.sets)?' (그대로)':''}${x.done?' · 보냄':x.packed?' · 포장 완료':''}`}).join('<br>'):'&nbsp;&nbsp;→ 아직 출고 예정 안 넣음')}).join('<br>')+'</div>':''}</div>`};
    const t=S.pushed&&new Date(S.ordAt);
    $('rk').innerHTML=`<h3>참고사항 · 쿠팡 로켓 주문 <span class="s">(가용 재고 계산과 상관없음${t?` · 남은 주문은 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} 기준`:''})</span></h3><div class="refg">${acc('g','가온텍')+acc('r','리드앤플레이')}</div>`}
   {const f7=addDays(td,-8),w=S.days.filter(d=>d.id>f7&&d.id<td),av=k=>+(w.reduce((a,d)=>a+n(d.data[k]),0)/7).toFixed(1),y=S.days.find(d=>d.id===addDays(td,-1)),t=new Date();

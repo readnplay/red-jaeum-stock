@@ -91,6 +91,8 @@ body.mail nav,body.mail #inp,body.mail #g14,body.mail #memo,body.mail #alerts,bo
 .hint{background:#1b2a5e;border-left:4px solid var(--yel);padding:10px 12px;border-radius:8px;margin:10px 0;line-height:1.65}
 .e3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.e3>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.e3 .v{font-size:30px;font-weight:800;line-height:1.2}.e3 .k,.e3 .s{font-size:13px;color:var(--mute);line-height:1.5}
 .et{width:100%;border-collapse:collapse;margin:6px 0 4px}.et th,.et td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}.et th{font-size:13px;color:var(--mute);font-weight:600}.et td b{font-size:17px}.et .s{font-size:12.5px;color:var(--mute)}
+.fl{display:flex;align-items:stretch;margin:8px 0}.fl .st{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gc);border-radius:10px;padding:10px 8px;text-align:center}.fl .k{font-size:13.5px;font-weight:700;line-height:1.4}.fl .v{font-size:30px;font-weight:800;line-height:1.25}.fl .s{font-size:12.5px;color:var(--mute);line-height:1.5}.fl .d{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink);overflow-wrap:anywhere}.fl .ar{flex:0 0 22px;align-self:center;text-align:center;color:var(--teal);font-size:22px;font-weight:800}.fl .ar::before{content:'→'}
+@media(max-width:760px){.fl{flex-direction:column}.fl .ar{flex:0 0 auto;padding:2px 0}.fl .ar::before{content:'↓'}}
 .ok{color:#7be0a0}.tight{color:var(--yel)}.bad{color:#ff8a75}
 #easy h2{font-size:18px;margin:22px 0 4px}.eset{font-size:13px;color:var(--mute);margin-top:8px}.eset input{width:52px;padding:4px 6px;font-size:14px}
 .urg{border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.6}.urg.done{border-color:var(--line);opacity:.75}.urg button{margin:6px 6px 0 0;padding:6px 10px;font-size:13px}
@@ -116,14 +118,14 @@ details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;paddi
 <nav><a href="#easy">한눈에</a><a href="#inp">입력하기</a><a href="#more">자세히</a><a href="#memo">메모</a></nav>
 
 <section id="easy">
-<div class="hint">여기 날짜와 수량은 <b>약속이 아니라 예상</b>이에요. 일정은 <b>'넉넉하게'</b> 날짜로 잡아 주세요.<br>꼭 그날까지 들어와야 하는 급한 것은 맨 아래 <b>③ 꼭 급한 것</b>에 따로 적어 주세요.</div>
-<div class="e3" id="eTop"></div>
-<h2>① 사무실에 언제, 몇 세트 들어오나요</h2>
+<div class="hint">여기 날짜와 수량은 <b>약속이 아니라 예상</b>이에요. 일정은 <b>'넉넉하게'</b> 날짜로 잡아 주세요.<br>꼭 그날까지 들어와야 하는 급한 것은 맨 아래 <b>꼭 급한 것</b>에 따로 적어 주세요.</div>
+<div id="eTop"></div>
+<h2>흐름: 창고 → 공장 → 사무실 → 쿠팡 (사무실에 언제, 몇 세트 들어오나요)</h2>
 <div id="eIn"></div>
-<h2>② 쿠팡 로켓 주문, 날짜를 맞출 수 있나요</h2>
+<h2>쿠팡 로켓 주문, 날짜를 맞출 수 있나요</h2>
 <div id="eOrd"></div>
 <div class="eset">계산 기준: 포장 대기 중인 것은 <input id="ePk" type="number" min="0" max="30" inputmode="numeric">일 뒤 도착 · '넉넉하게'는 빠른 날짜 + <input id="eBf" type="number" min="0" max="30" inputmode="numeric">일 <span id="eMsg"></span></div>
-<h2>③ 꼭 급한 것 (이 날까지 꼭 들어와야 해요)</h2>
+<h2>꼭 급한 것 (이 날까지 꼭 들어와야 해요)</h2>
 <div id="eUrg"></div>
 <form id="fUrg">
 <div class="row">
@@ -505,10 +507,19 @@ function renderEasy(){
       st-=r.direct||0}
     return out};
   const fa=sim('fast'),sa=sim('safe'),left=(r.office||0)+inSum-demSum;
-  $('eTop').innerHTML=`<div><div class="k">지금 사무실에 있는 것</div><div class="v num">${r.office==null?'—':N(r.office)}</div><div class="s">${r.office==null?'아직 센 수를 안 넣었어요':'세트 · '+md(c.officeDate)+' 센 수 기준'}</div></div>
-    <div><div class="k">공장에서 올 것</div><div class="v num">${N(inSum)}</div><div class="s">세트${ins.length?` · 다음은 <b>${md(ins[0].fast)}</b> ${N(ins[0].q)}세트`:''}</div></div>
-    <div><div class="k">쿠팡 로켓에 보낼 것</div><div class="v num">${N(demSum)}</div><div class="s">세트 · ${dem.length}건 · 다 들어오면 <b class="${left<0?'bad':'ok'}">${left<0?N(-left)+'세트 모자라요':N(left)+'세트 남아요'}</b></div></div>`;
-  $('eIn').innerHTML=ins.length?`<table class="et"><tr><th>지금 상태</th><th>수량</th><th>빠르면</th><th>넉넉하게</th></tr>${ins.map(x=>`<tr><td>${x.label}<div class="s">${x.note}</div></td><td><b class="num">${N(x.q)}</b><span class="s"> 세트</span></td><td data-l="빠르면">${md(x.fast)}</td><td data-l="넉넉하게"><b class="tight">${md(x.safe)}</b></td></tr>`).join('')}</table><p class="s mute">넉넉하게 = 빠른 날짜 + ${bf}일. 다른 급한 일이 생기면 더 늦어질 수 있어요.</p>`:'<p class="mute">공장에서 올 것이 없어요.</p>';
+  {const wh=c.whDate?n(c.whRed)*40:null,by=o=>ins.filter(x=>x.o===o),
+    dts=l=>l.map(x=>`<div class="d"><b class="num">${N(x.q)}</b>세트 → 사무실 도착<br>빠르면 ${md(x.fast)} · 넉넉하게 <b class="tight">${md(x.safe)}</b></div>`).join(''),
+    st=(col,k,v,u)=>`<div class="st" style="--gc:var(--${col})"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${u}</div></div>`,ar='<div class="ar"></div>';
+   const pl=by('4'),dr=by('3'),nx=dem[0];
+   $('eTop').innerHTML='';
+   $('eIn').innerHTML='<div class="fl">'
+    +st('line','① 창고<br>(널기 전)',wh==null?'—':N(wh),wh==null?'아직 안 넣음':'세트 · '+(+n(c.whRed))+'박스')+ar
+    +st('yel','② 공장<br>냄새 빼는 중',N(r.dryPlan+r.drying),'세트'+(pl.length?`<div class="d">널 예정 <b>${N(r.dryPlan)}</b> · ${pl.map(x=>x.note.replace('이에요','')).join(', ')}</div>`:'')+(r.drying?`<div class="d">하는 중 <b>${N(r.drying)}</b></div>`:'')+dts(pl.concat(dr)))+ar
+    +st('yel','③ 공장<br>포장 대기 중',N(r.ready),'세트'+dts(by('2')))+ar
+    +st('teal','④ 이동 예정<br>(포장 끝)',N(r.packed),'세트'+(c.nextMove&&c.nextMove>=td?'':r.packed?'<div class="d tight">이동 날짜를 아직 안 넣었어요</div>':'')+dts(by('1')))+ar
+    +st('blue','⑤ 사무실<br>지금 재고',r.office==null?'—':N(r.office),r.office==null?'아직 안 넣음':'세트 · '+md(c.officeDate)+' 센 수')+ar
+    +st('red','⑥ 쿠팡 로켓 · 위킵<br>보낼 것',N(demSum),`세트 · ${dem.length}건`+(nx?`<div class="d">다음 <b>${md(nx.date)}</b> ${esc(nx.center)} ${N(nx.sets)}세트</div>`:''))
+    +`</div><p class="s mute">왼쪽에서 오른쪽으로 흘러가요. 넉넉하게 = 빠른 날짜 + ${bf}일 · 다른 급한 일이 생기면 더 늦어질 수 있어요. ②~⑤가 다 들어오면 ⑥을 보내고 <b class="${left<0?'bad':'ok'}">${left<0?N(-left)+'세트 모자라요':N(left)+'세트 남아요'}</b>.</p>`}
   $('eOrd').innerHTML=dem.length?`<table class="et"><tr><th>쿠팡 날짜 · 센터</th><th>수량</th><th>맞출 수 있나요</th></tr>${dem.map((o,i)=>{const f=fa[i],s=sa[i];
     const v=!f?'<b class="bad">지금 계획된 물량으로는 모자라요</b>':s===o.date||(s&&s<=td&&o.date<=td)?'<b class="ok">맞출 수 있어요</b>':f===o.date||(f<=td&&o.date<=td)?`<b class="tight">빠듯해요</b><div class="s">넉넉하게 보면 <b>${s?md(s):'날짜를 알 수 없어요'}</b> · 연장은 이 날짜 뒤로 잡아 주세요</div>`:`<b class="bad">못 맞춰요 · 연장이 필요해요</b><div class="s">빠르면 <b>${md(f)}</b> · 넉넉하게 <b>${s?md(s):'알 수 없어요'}</b> · 연장은 넉넉한 날짜 뒤로 잡아 주세요</div>`;
     return `<tr><td><b>${md(o.date)}</b> ${esc(o.center)}<div class="s">${o.conf?'직원이 확정한 것':'아직 확정 안 한 주문'}</div></td><td><b class="num">${N(o.sets)}</b><span class="s"> 세트</span></td><td>${v}</td></tr>`}).join('')}</table><p class="s mute">날짜가 빠른 주문부터 차례로 채우고, 네이버·지마켓 등 판매(하루 약 ${N(r.direct||0)}세트)도 뺐어요. 도착한 날 바로 포장해 보낸다고 보고 계산했어요.</p>`:'<p class="mute">남은 쿠팡 로켓 주문이 없어요.</p>';

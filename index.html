@@ -113,21 +113,21 @@ details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;paddi
 <body>
 <main>
 <h1>리드앤플레이 빨간색 자음 재고</h1>
-<p class="mute">모든 수량은 <b>세트</b>예요. (1세트 = 빨강 자음판 2장)</p>
+<p class="mute">모든 수량은 <b>세트</b>예요. (1세트 = 빨간 자음 2판 + 파란 모음 1판)</p>
 <p id="status">불러오는 중…</p>
 <nav><a href="#easy">한눈에</a><a href="#inp">입력하기</a><a href="#more">자세히</a><a href="#memo">메모</a></nav>
 
 <section id="easy">
-<div class="hint">여기 날짜와 수량은 <b>약속이 아니라 예상</b>이에요. 일정은 <b>'넉넉하게'</b> 날짜로 잡아 주세요.<br>꼭 그날까지 들어와야 하는 급한 것은 맨 아래 <b>꼭 급한 것</b>에 따로 적어 주세요.</div>
+<div class="hint">여기 날짜와 수량은 <b>약속이 아니라 예상</b>이에요. 일정은 <b>'넉넉하게'</b> 날짜로 잡아 주세요.<br><b>급한 것은 별도로 연락 주세요.</b></div>
 <div id="eTop"></div>
-<h2>흐름: 창고 → 공장 → 사무실 → 쿠팡 (사무실에 언제, 몇 세트 들어오나요)</h2>
+<h2>창고 → 냄새 빼기 → 포장 → 이동 → 사무실 → 판매 / 쿠팡 로켓 / 위킵</h2>
 <div id="eIn"></div>
 <h2>쿠팡 로켓 주문, 날짜를 맞출 수 있나요</h2>
 <div id="eOrd"></div>
 <div class="eset">계산 기준: 포장 대기 중인 것은 <input id="ePk" type="number" min="0" max="30" inputmode="numeric">일 뒤 도착 · '넉넉하게'는 빠른 날짜 + <input id="eBf" type="number" min="0" max="30" inputmode="numeric">일 <span id="eMsg"></span></div>
-<h2>꼭 급한 것 (이 날까지 꼭 들어와야 해요)</h2>
-<div id="eUrg"></div>
-<form id="fUrg">
+<h2 hidden>꼭 급한 것 (이 날까지 꼭 들어와야 해요)</h2>
+<div id="eUrg" hidden></div>
+<form id="fUrg" hidden>
 <div class="row">
 <label class="f">언제까지<input type="date" id="uDate" required></label>
 <label class="f">몇 세트<input type="number" id="uQty" min="1" inputmode="numeric" placeholder="예: 100" required></label>
@@ -519,7 +519,11 @@ function renderEasy(){
     +st('teal','④ 이동 예정<br>(포장 끝)',N(r.packed),'세트'+(c.nextMove&&c.nextMove>=td?'':r.packed?'<div class="d tight">이동 날짜를 아직 안 넣었어요</div>':'')+dts(by('1')))+ar
     +st('blue','⑤ 사무실<br>지금 재고',r.office==null?'—':N(r.office),r.office==null?'아직 안 넣음':'세트 · '+md(c.officeDate)+' 센 수')+ar
     +st('red','⑥ 쿠팡 로켓 · 위킵<br>보낼 것',N(demSum),`세트 · ${dem.length}건`+(nx?`<div class="d">다음 <b>${md(nx.date)}</b> ${esc(nx.center)} ${N(nx.sets)}세트</div>`:''))
-    +`</div><p class="s mute">왼쪽에서 오른쪽으로 흘러가요. 넉넉하게 = 빠른 날짜 + ${bf}일 · 다른 급한 일이 생기면 더 늦어질 수 있어요. ②~⑤가 다 들어오면 ⑥을 보내고 <b class="${left<0?'bad':'ok'}">${left<0?N(-left)+'세트 모자라요':N(left)+'세트 남아요'}</b>.</p>`}
+    +'</div>'+(()=>{const base=r.ready+r.packed+(r.office||0),pre=base-r.cpPre-r.wkOpen,post=base-r.cpOpen-r.wkOpen,dl=pl.concat(dr),dq=dl.reduce((a,x)=>a+x.q,0),wk=r.wkOpen?` − 위킵 ${N(r.wkOpen)}`:'',cl=v=>v<0?'bad':'ok';
+     return `<div class="e3"><div><div class="k">쿠팡 로켓 <b>확정 전</b> 주문을 감안한<br>현재 가용 재고</div><div class="v num ${cl(pre)}">${N(pre)}</div><div class="s">세트 · ③ ${N(r.ready)} + ④ ${N(r.packed)} + ⑤ ${N(r.office||0)} − 쿠팡 로켓 주문 ${N(r.cpPre)}${wk}<br>쿠팡에 들어와 있는 주문 그대로 뺐어요</div></div>
+      <div><div class="k">쿠팡 로켓 <b>확정 후</b> 주문을 감안한<br>현재 가용 재고</div><div class="v num ${cl(post)}">${N(post)}</div><div class="s">세트 · ③ ${N(r.ready)} + ④ ${N(r.packed)} + ⑤ ${N(r.office||0)} − 직원이 확정한 ${N(r.cpOpen)}${wk}<br>직원이 확정한 수량만 뺐어요</div></div>
+      <div><div class="k">② 냄새 빼는 것을 감안하면<br>앞으로 늘어날 재고</div><div class="v num tight">${dq?'+'+N(dq):'0'}</div><div class="s">${dq?dl.map(x=>`<b>${md(x.fast)}</b> 뒤로 <b>+${N(x.q)}세트</b> (넉넉하게 ${md(x.safe)})`).join('<br>')+`<br>그러면 확정 전 기준 <b class="${cl(pre+dq)}">${N(pre+dq)}</b> · 확정 후 기준 <b class="${cl(post+dq)}">${N(post+dq)}</b>`:'지금 냄새 빼는 것이 없어요'}</div></div></div>
+      <p class="s mute">넉넉하게 = 빠른 날짜 + ${bf}일 · 다른 급한 일이 생기면 더 늦어질 수 있어요.</p>`})()}
   $('eOrd').innerHTML=dem.length?`<table class="et"><tr><th>쿠팡 날짜 · 센터</th><th>수량</th><th>맞출 수 있나요</th></tr>${dem.map((o,i)=>{const f=fa[i],s=sa[i];
     const v=!f?'<b class="bad">지금 계획된 물량으로는 모자라요</b>':s===o.date||(s&&s<=td&&o.date<=td)?'<b class="ok">맞출 수 있어요</b>':f===o.date||(f<=td&&o.date<=td)?`<b class="tight">빠듯해요</b><div class="s">넉넉하게 보면 <b>${s?md(s):'날짜를 알 수 없어요'}</b> · 연장은 이 날짜 뒤로 잡아 주세요</div>`:`<b class="bad">못 맞춰요 · 연장이 필요해요</b><div class="s">빠르면 <b>${md(f)}</b> · 넉넉하게 <b>${s?md(s):'알 수 없어요'}</b> · 연장은 넉넉한 날짜 뒤로 잡아 주세요</div>`;
     return `<tr><td><b>${md(o.date)}</b> ${esc(o.center)}<div class="s">${o.conf?'직원이 확정한 것':'아직 확정 안 한 주문'}</div></td><td><b class="num">${N(o.sets)}</b><span class="s"> 세트</span></td><td>${v}</td></tr>`}).join('')}</table><p class="s mute">날짜가 빠른 주문부터 차례로 채우고, 네이버·지마켓 등 판매(하루 약 ${N(r.direct||0)}세트)도 뺐어요. 도착한 날 바로 포장해 보낸다고 보고 계산했어요.</p>`:'<p class="mute">남은 쿠팡 로켓 주문이 없어요.</p>';

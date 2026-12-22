@@ -33,25 +33,30 @@ function parseCsv(t) {
   return rows;
 }
 async function fetchSales() {
-  const r = await fetch(SALES, { cache: 'no-store' });
+  const kst = d => new Date(Date.now() + 9 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
+  const from = kst(60);
+  const r = await fetch(SALES + '?lines=1&from=' + from + '&to=' + kst(-1), { cache: 'no-store' });
   if (!r.ok) throw new Error('sales ' + r.status);
   const rows = parseCsv((await r.text()).replace(/^\uFEFF/, ''));
   const h = rows[0], ix = n => h.indexOf(n);
-  const [D, C, P, V, Q] = ['day', 'channel', 'product', 'variant', 'qty'].map(ix);
-  if ([D, C, P, V, Q].includes(-1)) throw new Error('sales columns');
-  const from = new Date(Date.now() + 9 * 3600e3 - 60 * 864e5).toISOString().slice(0, 10);
+  const [D, C, P, V, Q, K] = ['날짜', '판매처', '제품', '세부분류', '수량', '주문키'].map(ix);
+  if ([D, C, P, V, Q, K].includes(-1)) throw new Error('sales columns');
   const days = {}, rocket = {};
   for (const x of rows.slice(1)) {
     if (x[P] !== '자석글자 한글' || x[V] !== '빨강자음' || !(x[D] >= from)) continue;
     const q = Number(x[Q]) || 0, ch = x[C];
-    if (ch === '쿠팡로켓') { rocket[x[D]] = (rocket[x[D]] || 0) + q; continue; }
+    if (ch === '쿠팡로켓') { // 주문키 'R:계정:...' 에서 계정을 읽어요
+      const acc = (x[K] || '').split(':')[1] === '리드앤플레이' ? 'r' : 'g';
+      const o = rocket[x[D]] || (rocket[x[D]] = { g: 0, r: 0 });
+      o[acc] += q; continue;
+    }
     const d = days[x[D]] || (days[x[D]] = { naver: 0, gmarket: 0, other: 0 });
     if (ch === '네이버' || ch === 'N배송') d.naver += q; else if (ch === '지마켓') d.gmarket += q; else d.other += q;
   }
-  return { days, rocket, from, at: new Date().toISOString() };
+  return { ver: 2, days, rocket, from, at: new Date().toISOString() };
 }
 async function syncIfStale(st) {
-  if (st.auto && st.auto.at && Date.now() - Date.parse(st.auto.at) < 10 * 60e3) return st;
+  if (st.auto && st.auto.ver === 2 && st.auto.at && Date.now() - Date.parse(st.auto.at) < 10 * 60e3) return st;
   try {
     const auto = await fetchSales();
     const next = { ...st, auto, v: st.v + 1 };

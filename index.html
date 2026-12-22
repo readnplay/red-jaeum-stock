@@ -85,6 +85,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 .arrow.mv{--ac:var(--teal)}.arrow.sell{--ac:var(--red)}.arrow.sell::after{display:none}
 .arrow .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 .two{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.two>span{display:flex;flex-direction:column;align-items:center}.two i{font:400 13px/1.3 'Noto Sans KR',sans-serif;color:var(--mute);font-style:normal}.two em{font-style:normal;font-size:18px}.tile .two{justify-content:flex-start;gap:22px}.tile .two>span{align-items:flex-start}.tile .two i{color:#e6ebff;font-size:14px}.tile .two>span{display:block}.tile .two i{display:block}
+.sumt{width:100%;border-collapse:collapse}.sumt th,.sumt td{white-space:normal;text-align:start;vertical-align:top;padding:7px 8px;border-top:1px solid var(--line);font-size:15px;line-height:1.55}.sumt th{width:11.5em;color:var(--mute);font-weight:500}.sumt tr:first-child th,.sumt tr:first-child td{border-top:0}@media(max-width:560px){.sumt th,.sumt td{display:block;width:auto}.sumt td{border-top:0;padding-top:0}}
 #top{margin-bottom:12px}[hidden]{display:none!important}
 body.mail nav,body.mail .flow,body.mail #now>h3,body.mail .legend,body.mail #bars,body.mail #how,body.mail #memo,body.mail #alerts,body.mail #status{display:none}body.mail main{padding-bottom:16px}body.mail section{border:0;padding-bottom:0}
 .selc{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);min-height:32px}.selc input{width:24px;min-height:24px;height:24px;padding:0;accent-color:var(--red)}
@@ -112,6 +113,7 @@ body.mail nav,body.mail .flow,body.mail #now>h3,body.mail .legend,body.mail #bar
 <div class="glance" id="glance"></div>
 <div class="ref" id="rk"></div>
 <div class="facts" id="facts"></div>
+<div class="ref" id="sum"></div>
 <div id="alerts"></div>
 <div class="flow">
 <div class="zone fz" id="factory"><h3>공장 구역</h3><div class="tiles" id="zF"></div>
@@ -283,7 +285,7 @@ function compute(){
   r.direct=rec.length?rec.reduce((a,d)=>a+sold(d.data),0)/rec.length:null;
   if(S.auto.at){const f7=addDays(td,-8);r.recDays=7;r.direct=S.days.filter(d=>d.id>f7&&d.id<td).reduce((a,d)=>a+sold(d.data),0)/7}
   const from=addDays(td,-28);
-  r.cpAvg=S.plan.filter(p=>p.data.done&&p.data.doneDate>from&&p.data.doneDate<=td).reduce((a,p)=>a+n(p.data.sets),0)/28;
+  r.rk30=S.recent.reduce((a,o)=>a+n(o.qty),0);r.cpAvg=r.rk30/30;
   r.total=(r.office||0)+r.drying+r.ready+r.packed;r.avail=r.total-r.planOpen;r.availPre=r.avail-r.cpUnconf;
   r.proj=[];r.outDay=null;r.officeOut=null;
   if(r.direct!=null&&r.recDays>=3){
@@ -312,11 +314,35 @@ function renderNow(){
   if(S.ready&&!r.hasCount)a.push('사무실 재고를 아직 안 넣었어요. 사무실 구역에 센 수를 넣으면 가용 재고에 더해져요.');
   else if(S.ready&&r.recDays<3)a.push('매출 실적을 아직 못 받아왔어요. 잠시 뒤 다시 열어 주세요.');
   if(r.office!=null&&r.office<0)a.push('사무실 계산값이 0보다 작아요. 사무실 재고를 다시 세어 넣어 주세요.');
+  {const wh=c.whDate?n(c.whRed)*40:null,dry=n(c.dry),lead=n(c.lead),rs=n(c.rowSets)||40,capS=(n(c.capRows)||18)*rs;
+   const outs=S.plan.filter(p=>!p.data.done&&!p.data.packed).map(p=>p.data).concat(r.unconf),lastD=outs.reduce((a,p)=>p.date>a?p.date:a,'');
+   const byD={};outs.forEach(p=>{byD[p.date]=(byD[p.date]||0)+n(p.sets)});
+   const outSum=outs.reduce((a,p)=>a+n(p.sets),0),lots=S.lots.map(d=>d.data);
+   const f7=addDays(td,-8),f14=addDays(td,-15),s7=S.days.filter(d=>d.id>f7&&d.id<td).reduce((a,d)=>a+sold(d.data),0)/7,p7=S.days.filter(d=>d.id>f14&&d.id<=f7).reduce((a,d)=>a+sold(d.data),0)/7;
+   const L=[],row=(k,v)=>L.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+   const have=(r.office||0)+r.packed+r.ready+r.drying;
+   row('① 지금 있는 것',`사무실 <b>${N(r.office||0)}</b> + 이동 예정(포장 끝) <b>${N(r.packed)}</b> + 포장 대기 <b>${N(r.ready)}</b> + 냄새 빼는 중 <b>${N(r.drying)}</b> = <b>${N(have)}세트</b>`+(r.dryPlan?`<br>널 예정 <b>${N(r.dryPlan)}세트</b> (${r.dryPlanLots.map(l=>md(l.inDate)+' 널고 '+md(l.moveDate||addDays(l.inDate,dry))+'부터 쓸 수 있음').join(', ')})`:'')+`<br>창고(널기 전) 빨간색 자음 <b>${wh==null?'아직 안 넣음':N(wh)+'세트'}</b>`);
+   row('② 쿠팡 로켓 입고 예상',outSum?`남은 주문 <b>${N(outSum)}세트</b> (확정 전 기준): `+Object.keys(byD).sort().map(d=>`${md(d)} <b>${N(byD[d])}</b>`).join(' · ')+`<br>그 뒤에는 하루 약 <b>${N(r.cpAvg)}세트</b>씩 들어올 것으로 봐요 (최근 30일 입고 ${N(r.rk30)}세트 ÷ 30)`:`남은 주문 없음 · 하루 약 <b>${N(r.cpAvg)}세트</b>씩 들어올 것으로 봐요 (최근 30일 입고 ${N(r.rk30)}세트 ÷ 30)`);
+   row('③ 네이버·지마켓 등 판매 예상',r.direct==null?'매출 실적을 받아오면 계산해요':`하루 약 <b>${N(r.direct)}세트</b> (최근 7일 평균 ${s7.toFixed(1)} · 그 전 7일 평균 ${p7.toFixed(1)} → ${s7>p7*1.15?'<b style="color:var(--yel)">늘고 있어요</b>':s7<p7*0.85?'줄고 있어요':'비슷해요'})`);
+   if(r.direct!=null){const per=r.direct+r.cpAvg;
+    row('④ 하루에 나가는 양',`판매 ${N(r.direct)} + 쿠팡 로켓 ${N(r.cpAvg)} = 하루 약 <b>${N(per)}세트</b> · 한 달 약 <b>${N(per*30)}세트</b>`);
+    if(lastD){const ok=lots.filter(l=>l.status==='drying'&&(l.moveDate||addDays(l.inDate,dry))<lastD).reduce((a,l)=>a+n(l.qty),0),can=(r.office||0)+r.packed+r.ready+ok,need=outs.filter(p=>p.date<=lastD).reduce((a,p)=>a+n(p.sets),0)+r.direct*Math.max(0,diff(td,lastD)),left=can-need;
+     row(`⑤ ${md(lastD)}까지 (남은 쿠팡 주문)`,`그 전에 쓸 수 있는 것 <b>${N(can)}</b> − 나갈 것 <b>${N(need)}</b> (쿠팡 ${N(outSum)} + 판매 ${N(need-outSum)}) = `+(left>=0?`<b>${N(left)}세트 남아요</b>`:`<b style="color:var(--red)">${N(-left)}세트 모자라요</b> · 냄새가 덜 빠진 묶음을 기다리거나 입고 수량·날짜를 조정해야 해요`))}
+    row('⑥ 지금 재고가 떨어지는 날 (창고 제외)',r.outDay?`<b>${md(r.outDay)}</b> 무렵 (앞으로 ${diff(td,r.outDay)}일)`:'120일 넘게 넉넉해요');
+    if(r.outDay){
+     if(wh){const whDays=Math.floor(wh/per),outWh=addDays(r.outDay,whDays),batches=Math.ceil(wh/capS),hang=addDays(r.outDay,-dry);
+      row('⑦ 창고까지 쓰면',`<b>${md(outWh)}</b> 무렵까지 (창고 ${N(wh)}세트 = 약 ${whDays}일 치)`);
+      row('⑧ 널어놓는 시간',`널고 나서 <b>${dry}일</b> 뒤에 쓸 수 있어요 · 공장 자리는 한 번에 <b>${N(capS)}세트</b>(${n(c.capRows)||18}열)라 창고 물량은 <b>${batches}번</b>에 나눠 널어야 해요<br>끊기지 않으려면 창고 물량을 늦어도 <b>${hang<=td?'지금 바로':md(hang)+'까지'}</b> 널어야 해요`);
+      const ob=addDays(outWh,-(lead+dry));row('⑨ 새 판 주문',`주문하고 ${lead}일 + 널기 ${dry}일 = <b>${lead+dry}일</b> 걸려요 · 창고까지 다 쓰기 전에 받으려면 <b>${ob<=td?'지금 바로':md(ob)+'까지'}</b> 주문해야 해요`)}
+     else{row('⑦ 창고까지 쓰면','창고 박스 수를 공장 구역에 넣으면 계산해요');
+      row('⑧ 널어놓는 시간',`널고 나서 <b>${dry}일</b> 뒤에 쓸 수 있어요 · 공장 자리는 한 번에 <b>${N(capS)}세트</b>(${n(c.capRows)||18}열)까지`);
+      row('⑨ 새 판 주문',`주문하고 ${lead}일 + 널기 ${dry}일 = <b>${lead+dry}일</b> 걸려요 · 창고 물량이 없다면 <b>${r.orderBy<=td?'지금 바로':md(r.orderBy)+'까지'}</b> 주문해야 해요`)}}}
+   $('sum').innerHTML=`<h3>전체 상황 정리 <span class="s">(대략 계산이에요 · 실제 일정은 직접 확인 필요)</span></h3><table class="sumt">${L.join('')}</table>`}
   $('alerts').innerHTML=a.map(x=>`<div class="warn">${esc(x)}</div>`).join('');
   const per=r.direct==null?null:r.direct+r.cpAvg,noOff=r.office==null?' · 사무실 재고는 아직 안 넣어서 뺐어요':'';
   const two=(a,b,u)=>`<span class="two"><span><i>확정 전${u?' 기준':''}</i>${N(a)}${u?'<em> 세트</em>':''}</span><span><i>확정 후${u?' 기준':''}</i>${N(b)}${u?'<em> 세트</em>':''}</span></span>`;
   let big=tile('현재 가용 재고',two(r.availPre,r.avail,1),`공장 ${N(r.drying+r.ready+r.packed)} + 사무실 ${r.office==null?'?':N(r.office)} − 쿠팡 로켓 포장해야 할 주문 (확정 전 ${N(r.cpPre)} / 확정 후 ${N(r.cpOpen)}) − 위킵 입고 예정 ${N(r.wkOpen)}${noOff}<br>확정 전 = 쿠팡에 들어와 있는 주문 그대로 · 확정 후 = 직원이 확정한 수량`,'big av');
-  if(r.outDay){const d=diff(td,r.outDay);big+=tile('가용 가능 날짜',md(r.outDay)+'<span style="font-size:20px"> 까지</span>',`앞으로 ${d}일 · 하루 ${N(per)}세트 판매 기준 (네이버·지마켓 등 최근 7일 평균) · 쿠팡 주문은 확정 전 기준 · 다음 판은 <b>${r.orderBy<=td?'지금 바로':md(r.orderBy)+'까지'}</b> 주문해야 제때 와요`,'big')}
+  if(r.outDay){const d=diff(td,r.outDay);big+=tile('가용 가능 날짜',md(r.outDay)+'<span style="font-size:20px"> 까지</span>',`앞으로 ${d}일 · 네이버·지마켓 등 하루 ${N(r.direct)}세트(최근 7일 평균) · 쿠팡 로켓은 남은 주문(확정 전) + 그 뒤 하루 ${N(r.cpAvg)}세트(최근 30일 입고 평균) · 다음 판은 <b>${r.orderBy<=td?'지금 바로':md(r.orderBy)+'까지'}</b> 주문해야 제때 와요`,'big')}
   else if(r.proj.length)big+=tile('가용 가능 날짜','120일 넘음',`하루 ${N(per)}세트 판매 기준으로 넉넉해요`,'big');
   else big+=tile('가용 가능 날짜','—','매출 실적을 받아오면 계산해요','big');
   $('top').innerHTML=big;

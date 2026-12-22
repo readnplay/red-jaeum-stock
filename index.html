@@ -258,7 +258,7 @@ const arr=o=>Object.entries(o||{}).map(([id,data])=>({id,data}));
 
 const t0=today();
 for(const id of ['lotIn','cDate','pDate','whDate'])$(id).value=t0;
-const lotMv=()=>{$('lotMove').value=$('lotIn').value?addDays($('lotIn').value,n(cfg().dry)):''};lotMv();$('lotIn').addEventListener('change',lotMv);
+const lotMv=()=>{$('lotMove').value=$('lotIn').value?addDays($('lotIn').value,n(cfg().dry)):''};$('lotIn').addEventListener('change',lotMv);
 $('mvDate').value=addDays(t0,1);
 const cfg=()=>({lead:30,dry:5,rowSets:40,capRows:18,...S.cfg});
 const lotSets=()=>Math.round(n($('lotQty').value)*($('lotUnit').value==='row'?n(cfg().rowSets):1));
@@ -550,6 +550,7 @@ $('nPlace').addEventListener('change',()=>{try{localStorage.setItem('rnp-red-pla
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-clear]');if(!b)return;const f=b.closest('form');
   f.querySelectorAll('input:not([type=date]),textarea').forEach(i=>{i.value=''});f.querySelectorAll('select').forEach(x=>{x.selectedIndex=0});
   f.querySelectorAll('input[type=date]').forEach(i=>{i.value=i.id==='mvDate'?addDays(today(),1):i.id==='lotMove'?addDays(today(),n(cfg().dry)):today()});lotCalc();const m=f.querySelector('.msg');if(m)m.textContent='쓴 것을 지웠어요.'});
+lotMv();
 if(/[?&]mail\b/.test(location.search))document.body.classList.add('mail');
 pull();
 setInterval(()=>{if(!document.hidden)pull()},60000);

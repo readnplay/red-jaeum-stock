@@ -85,6 +85,12 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 .arrow.mv{--ac:var(--teal)}.arrow.sell{--ac:var(--red)}.arrow.sell::after{display:none}
 .arrow .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 #top{margin-bottom:12px}
+.glance{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.glance a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:12px;padding:8px 6px;text-align:center;border-top:5px solid var(--gc)}
+.glance .k{font-size:13px;color:var(--mute);line-height:1.25;min-height:2.5em;display:grid;place-items:center}
+.glance .v{font-size:26px;line-height:1.1;white-space:nowrap}
+.glance .u{font-size:12px;color:var(--mute)}
+@media(max-width:700px){.glance{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .in{text-align:start;margin-top:8px}.arrow .in .item .q{font-size:26px}.zone form,.zone .box{margin-bottom:0}.arrow{width:min(100%,720px)}
 </style>
 </head>
@@ -97,11 +103,23 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 
 <section id="now">
 <h2>지금 재고와 앞으로</h2>
+<div class="glance" id="glance"></div>
 <div id="alerts"></div>
 <div class="tiles" id="top"></div>
 <div class="flow">
 <div class="zone fz" id="factory"><h3>공장 구역</h3><div class="tiles" id="zF"></div><div id="slotF"></div></div>
-<div class="arrow mv"><div class="box2"><div class="t">이동 예정 (공장 → 사무실)</div><div id="zM"></div><div class="list in" id="lotPacked"></div></div></div>
+<div class="arrow mv"><div class="box2"><div class="t">이동 예정 (공장 → 사무실)</div><div id="zM"></div>
+<form id="fMove" class="in">
+<h3 style="margin-top:0">사무실로 옮길 것 넣기</h3>
+<p class="mute">포장을 끝내고 옮길 수량과 날짜를 넣어요. '포장 대기 중'에서 그만큼 빠져요. (1열 = <span id="rowHint2">40</span>세트)</p>
+<div class="row">
+<label class="f">수량<input type="number" id="mvQty" inputmode="decimal" min="0" step="any" required></label>
+<label class="f">단위<select id="mvUnit"><option value="row">열</option><option value="set">세트</option></select></label>
+<label class="f">옮길 날<input type="date" id="mvDate" required></label>
+</div>
+<div class="btns"><button class="teal">이동 예정 넣기</button></div>
+<p class="msg" id="mvMsg"></p>
+</form><div class="list in" id="lotPacked"></div></div></div>
 <div class="zone oz" id="office"><h3>사무실 구역</h3><div class="tiles one" id="zO"></div><div id="slotO"></div></div>
 <div class="arrow sell" id="coupang"><div class="box2"><div class="t">판매 예정 (사무실 → 고객·쿠팡)</div><div id="zS"></div><div class="in" id="slotS"></div></div></div>
 </div>
@@ -217,9 +235,10 @@ const arr=o=>Object.entries(o||{}).map(([id,data])=>({id,data}));
 
 const t0=today();
 for(const id of ['lotIn','dDate','cDate','pDate'])$(id).value=t0;
+$('mvDate').value=addDays(t0,1);
 const cfg=()=>({lead:30,dry:5,rowSets:40,...S.cfg});
 const lotSets=()=>Math.round(n($('lotQty').value)*($('lotUnit').value==='row'?n(cfg().rowSets):1));
-const lotCalc=()=>{$('rowHint').textContent=n(cfg().rowSets);$('lotCalc').textContent=$('lotQty').value&&$('lotUnit').value==='row'?`${$('lotQty').value}열 = ${N(lotSets())}세트`:''};
+const lotCalc=()=>{$('rowHint').textContent=$('rowHint2').textContent=n(cfg().rowSets);$('lotCalc').textContent=$('lotQty').value&&$('lotUnit').value==='row'?`${$('lotQty').value}열 = ${N(lotSets())}세트`:''};
 for(const i of ['lotQty','lotUnit'])$(i).addEventListener('input',lotCalc);
 const sold=x=>n(x.naver)+n(x.gmarket)+n(x.other)+n(x.extra);
 
@@ -275,6 +294,8 @@ function renderNow(){
   else if(r.proj.length)big=tile('빨강 자음판이 떨어지는 날','120일 넘음','지금 판매 속도로는 넉넉해요','big');
   else big=tile('빨강 자음판이 떨어지는 날','—','시작 숫자와 판매량이 있어야 계산해요','big');
   $('top').innerHTML=big;
+  const g=(c,h,k,v,u)=>`<a href="#${h}" style="--gc:var(--${c})"><div class="k">${k}</div><div class="v num">${v}</div><div class="u">${u}</div></a>`;
+  $('glance').innerHTML=g('yel','factory','공장<br>냄새 빼는 중',N(r.drying),'세트')+g('yel','factory','공장<br>포장 대기 중',N(r.ready),'세트')+g('teal','factory','이동 예정<br>(포장 끝)',N(r.packed),'세트')+g('blue','office','사무실<br>지금 재고',r.office==null?'—':N(r.office),'세트')+g('red','coupang','쿠팡 로켓<br>출고 예정',N(r.planOpen),'세트')+g('red','now','떨어지는<br>날',r.outDay?md(r.outDay).replace(/\(.\)/,''):'—',r.outDay?diff(td,r.outDay)+'일 뒤':r.direct==null?'':'하루 '+N(r.direct+r.cpAvg)+'세트 판매');
   const fac=S.lots.map(d=>d.data).filter(l=>l.status!=='office'&&l.moveDate).sort((x,y)=>x.moveDate<y.moveDate?-1:1)[0];
   const nx=S.plan.map(p=>p.data).filter(p=>!p.done).sort((x,y)=>x.date<y.date?-1:1)[0];
   $('zF').innerHTML=tile('널어 둠<br>(냄새 빼는 중)',N(r.drying),'세트')+tile('널어 둠<br>(포장 대기 중)',N(r.ready),'세트');
@@ -362,6 +383,13 @@ $('fLot').addEventListener('submit',async e=>{e.preventDefault();
   const q=lotSets();if(q<=0){$('lotMsg').textContent='수량을 넣어 주세요.';return}
   const st=$('lotSt').value,d=$('lotIn').value;
   if(await send('lotMsg',put('lots',newId('l'),{inDate:d,qty:q,moveDate:addDays(d,n(cfg().dry)),status:st,at:now()}),N(q)+'세트를 넣었어요.')){$('lotQty').value='';lotCalc()}});
+$('fMove').addEventListener('submit',async e=>{e.preventDefault();
+  const q=Math.round(n($('mvQty').value)*($('mvUnit').value==='row'?n(cfg().rowSets):1));if(q<=0){$('mvMsg').textContent='수량을 넣어 주세요.';return}
+  let left=q,first='';
+  for(const d of S.lots.filter(x=>x.data.status==='ready').sort((a,b)=>(a.data.inDate||'')<(b.data.inDate||'')?-1:1)){
+    if(left<=0)break;const have=n(d.data.qty),use=Math.min(have,left);first=first||d.data.inDate;
+    if(!await send('mvMsg',use>=have?{type:'del',col:'lots',id:d.id}:put('lots',d.id,{qty:have-use})))return;left-=use}
+  if(await send('mvMsg',put('lots',newId('l'),{inDate:first||today(),qty:q,moveDate:$('mvDate').value,status:'packed',packedDate:today(),at:now()}),N(q)+'세트를 이동 예정에 넣었어요.'+(left>0?' (포장 대기 중에는 '+N(q-left)+'세트만 있었어요)':'')))$('mvQty').value=''});
 const prev={ready:'drying',packed:'ready'};
 function lotAct(act,id,el){
   const st=S.lots.find(l=>l.id===id)?.data.status,P=d=>put('lots',id,d);

@@ -91,7 +91,7 @@ body.mail nav,body.mail #inp,body.mail #g14,body.mail #memo,body.mail #alerts,bo
 .hint{background:#1b2a5e;border-left:4px solid var(--yel);padding:10px 12px;border-radius:8px;margin:10px 0;line-height:1.65}
 .e3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.e3>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.e3 .v{font-size:30px;font-weight:800;line-height:1.2}.e3 .k,.e3 .s{font-size:13px;color:var(--mute);line-height:1.5}
 .et{width:100%;border-collapse:collapse;margin:6px 0 4px}.et th,.et td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}.et th{font-size:13px;color:var(--mute);font-weight:600}.et td b{font-size:17px}.et .s{font-size:12.5px;color:var(--mute)}
-.fl{display:flex;align-items:stretch;margin:8px 0}.fl .st{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gc);border-radius:10px;padding:10px 8px;text-align:center}.fl .k{font-size:13.5px;font-weight:700;line-height:1.4}.fl .v{font-size:30px;font-weight:800;line-height:1.25}.fl .s{font-size:12.5px;color:var(--mute);line-height:1.5}.fl .d{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink);overflow-wrap:anywhere}.fl .ar{flex:0 0 22px;align-self:center;text-align:center;color:var(--teal);font-size:22px;font-weight:800}.fl .ar::before{content:'→'}
+.fl{display:flex;align-items:stretch;margin:8px 0}.fl .st{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gc);border-radius:10px;padding:10px 8px;text-align:center}.fl a.st{display:block;color:inherit;text-decoration:none;cursor:pointer}.fl a.st:hover,.fl a.st:focus-visible{border-color:var(--gc);background:#182659}.fl .go{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--teal)}body.mail .fl .go{display:none}.fl .k{font-size:13.5px;font-weight:700;line-height:1.4}.fl .v{font-size:30px;font-weight:800;line-height:1.25}.fl .s{font-size:12.5px;color:var(--mute);line-height:1.5}.fl .d{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink);overflow-wrap:anywhere}.fl .ar{flex:0 0 22px;align-self:center;text-align:center;color:var(--teal);font-size:22px;font-weight:800}.fl .ar::before{content:'→'}
 @media(max-width:760px){.fl{flex-direction:column}.fl .ar{flex:0 0 auto;padding:2px 0}.fl .ar::before{content:'↓'}}
 .e3 .hl{margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(247,228,99,.14);border:1px solid var(--yel);color:var(--ink);font-size:17px;font-weight:700;line-height:1.45}.e3 .hl b{color:var(--yel);font-size:20px}.e3 .hl span{font-size:14px;font-weight:600}
 .ok{color:#7be0a0}.tight{color:var(--yel)}.bad{color:#ff8a75}
@@ -499,16 +499,16 @@ function renderEasy(){
   const fa=sim('fast'),sa=sim('safe'),left=(r.office||0)+inSum-demSum;
   {const wh=c.whDate?n(c.whRed)*40:null,by=o=>ins.filter(x=>x.o===o),
     dts=l=>l.map(x=>`<div class="d"><b class="num">${N(x.q)}</b>세트 → 사무실 도착<br>빠르면 ${md(x.fast)} · 넉넉하게 <b class="tight">${md(x.safe)}</b></div>`).join(''),
-    st=(col,k,v,u)=>`<div class="st" style="--gc:var(--${col})"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${u}</div></div>`,ar='<div class="ar"></div>';
+    st=(col,k,v,u,h)=>`<a class="st" href="#${h}" style="--gc:var(--${col})"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${u}</div><div class="go">눌러서 입력 ›</div></a>`,ar='<div class="ar"></div>';
    const pl=by('4'),dr=by('3'),nx=dem[0];
    $('eTop').innerHTML='';
    $('eIn').innerHTML='<div class="fl">'
-    +st('line','① 창고<br>(널기 전)',wh==null?'—':N(wh),wh==null?'아직 안 넣음':'세트 · '+(+n(c.whRed))+'박스')+ar
-    +st('yel','② 공장<br>냄새 빼는 중',N(r.dryPlan+r.drying),'세트'+(pl.length?`<div class="d">널 예정 <b>${N(r.dryPlan)}</b> · ${pl.map(x=>x.note.replace('이에요','')).join(', ')}</div>`:'')+(r.drying?`<div class="d">하는 중 <b>${N(r.drying)}</b></div>`:'')+dts(pl.concat(dr)))+ar
-    +st('yel','③ 공장<br>포장 대기 중',N(r.ready),'세트'+dts(by('2')))+ar
-    +st('teal','④ 이동 예정<br>(포장 끝)',N(r.packed),'세트'+(c.nextMove&&c.nextMove>=td?'':r.packed?'<div class="d tight">이동 날짜를 아직 안 넣었어요</div>':'')+dts(by('1')))+ar
-    +st('blue','⑤ 사무실<br>지금 재고',r.office==null?'—':N(r.office),r.office==null?'아직 안 넣음':'세트 · '+md(c.officeDate)+' 센 수')+ar
-    +st('red','⑥ 쿠팡 로켓 · 위킵<br>보낼 것',N(demSum),`세트 · ${dem.length}건`+(nx?`<div class="d">다음 <b>${md(nx.date)}</b> ${esc(nx.center)} ${N(nx.sets)}세트</div>`:''))
+    +st('line','① 창고<br>(널기 전)',wh==null?'—':N(wh),wh==null?'아직 안 넣음':'세트 · '+(+n(c.whRed))+'박스','fWh')+ar
+    +st('yel','② 공장<br>냄새 빼는 중',N(r.dryPlan+r.drying),'세트'+(pl.length?`<div class="d">널 예정 <b>${N(r.dryPlan)}</b> · ${pl.map(x=>x.note.replace('이에요','')).join(', ')}</div>`:'')+(r.drying?`<div class="d">하는 중 <b>${N(r.drying)}</b></div>`:'')+dts(pl.concat(dr)),'slotF')+ar
+    +st('yel','③ 공장<br>포장 대기 중',N(r.ready),'세트'+dts(by('2')),'slotF')+ar
+    +st('teal','④ 이동 예정<br>(포장 끝)',N(r.packed),'세트'+(c.nextMove&&c.nextMove>=td?'':r.packed?'<div class="d tight">이동 날짜를 아직 안 넣었어요</div>':'')+dts(by('1')),'move')+ar
+    +st('blue','⑤ 사무실<br>지금 재고',r.office==null?'—':N(r.office),r.office==null?'아직 안 넣음':'세트 · '+md(c.officeDate)+' 센 수','office')+ar
+    +st('red','⑥ 쿠팡 로켓 · 위킵<br>보낼 것',N(demSum),`세트 · ${dem.length}건`+(nx?`<div class="d">다음 <b>${md(nx.date)}</b> ${esc(nx.center)} ${N(nx.sets)}세트</div>`:''),'coupang')
     +'</div>'+(()=>{const base=r.ready+r.packed+(r.office||0),pre=base-r.cpPre-r.wkOpen,post=base-r.cpOpen-r.wkOpen,dl=pl.concat(dr),dq=dl.reduce((a,x)=>a+x.q,0),wk=r.wkOpen?` − 위킵 ${N(r.wkOpen)}`:'',cl=v=>v<0?'bad':'ok';
      return `<div class="e3"><div><div class="k">쿠팡 로켓 <b>확정 전</b> 주문을 감안한<br>현재 가용 재고</div><div class="v num ${cl(pre)}">${N(pre)}</div><div class="s">세트 · ③ ${N(r.ready)} + ④ ${N(r.packed)} + ⑤ ${N(r.office||0)} − 쿠팡 로켓 주문 ${N(r.cpPre)}${wk}<br>쿠팡에 들어와 있는 주문 그대로 뺐어요</div></div>
       <div><div class="k">쿠팡 로켓 <b>확정 후</b> 주문을 감안한<br>현재 가용 재고</div><div class="v num ${cl(post)}">${N(post)}</div><div class="s">세트 · ③ ${N(r.ready)} + ④ ${N(r.packed)} + ⑤ ${N(r.office||0)} − 직원이 확정한 ${N(r.cpOpen)}${wk}<br>직원이 확정한 수량만 뺐어요</div></div>

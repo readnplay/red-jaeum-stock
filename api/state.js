@@ -2,7 +2,7 @@
 const { neon } = require('@neondatabase/serverless');
 const DBURL = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 const sql = DBURL ? neon(DBURL) : null;
-const COLS = ['lots', 'days', 'plan', 'orders', 'notes'];
+const COLS = ['lots', 'days', 'plan', 'orders', 'notes', 'buy'];
 const EMPTY = () => ({ v: 0, cfg: {}, lots: {}, days: {}, plan: {}, orders: {}, notes: {}, auto: {} });
 let ready = false;
 async function init() {
@@ -84,6 +84,7 @@ function apply(st, op) {
   }
   if (op.type === 'cfg' && small(op.data)) { st.cfg = { ...st.cfg, ...op.data }; return true; }
   if (!COLS.includes(op.col) || !ok(op.id)) return false;
+  if (!st[op.col]) st[op.col] = {};
   if (op.type === 'del') { delete st[op.col][op.id]; return true; }
   if (op.type === 'put' && small(op.data)) {
     st[op.col][op.id] = { ...(st[op.col][op.id] || {}), ...op.data };

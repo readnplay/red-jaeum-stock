@@ -91,7 +91,7 @@ body.mail nav,body.mail #inp,body.mail #g14,body.mail #memo,body.mail #alerts,bo
 .hint{background:#1b2a5e;border-left:4px solid var(--yel);padding:10px 12px;border-radius:8px;margin:10px 0;line-height:1.65}
 .e3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.e3>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.e3 .v{font-size:30px;font-weight:800;line-height:1.2}.e3 .k,.e3 .s{font-size:13px;color:var(--mute);line-height:1.5}
 .et{width:100%;border-collapse:collapse;margin:6px 0 4px}.et th,.et td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}.et th{font-size:13px;color:var(--mute);font-weight:600}.et td b{font-size:17px}.et .s{font-size:12.5px;color:var(--mute)}
-.fl{display:flex;align-items:stretch;margin:8px 0}.fl .st{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gc);border-radius:10px;padding:10px 8px;text-align:center}.fl a.st{display:block;color:inherit;text-decoration:none;cursor:pointer}.fl a.st:hover,.fl a.st:focus-visible{border-color:var(--gc);background:#182659}.fl .go{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--teal)}body.mail .fl .go{display:none}.fl .k{font-size:13.5px;font-weight:700;line-height:1.4}.fl .v{font-size:30px;font-weight:800;line-height:1.25}.fl .s{font-size:12.5px;color:var(--mute);line-height:1.5}.fl .d{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink);overflow-wrap:anywhere}.fl .ar{flex:0 0 22px;align-self:center;text-align:center;color:var(--teal);font-size:22px;font-weight:800}.fl .ar::before{content:'→'}
+.fl{display:flex;align-items:stretch;margin:8px 0}.fl .st{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gc);border-radius:10px;padding:10px 8px;text-align:center}.fl a.st{display:block;color:inherit;text-decoration:none;cursor:pointer}.fl a.st:hover,.fl a.st:focus-visible{border-color:var(--gc);background:#182659}.fl .go{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--teal)}body.mail .fl .go{display:none}.fl.up{margin-bottom:0}.fl.up .st{flex:0 1 240px}.fl .to{align-self:center;font-size:13px;font-weight:700;color:var(--teal);line-height:1.4;padding-left:4px}@media(max-width:760px){.fl.up .st{flex:1 1 auto}.fl .to{align-self:center;padding:2px 0 6px;text-align:center}.fl .to br{display:none}}.fl .k{font-size:13.5px;font-weight:700;line-height:1.4}.fl .v{font-size:30px;font-weight:800;line-height:1.25}.fl .s{font-size:12.5px;color:var(--mute);line-height:1.5}.fl .d{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink);overflow-wrap:anywhere}.fl .ar{flex:0 0 22px;align-self:center;text-align:center;color:var(--teal);font-size:22px;font-weight:800}.fl .ar::before{content:'→'}
 @media(max-width:760px){.fl{flex-direction:column}.fl .ar{flex:0 0 auto;padding:2px 0}.fl .ar::before{content:'↓'}}
 .e3 .hl{margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(247,228,99,.14);border:1px solid var(--yel);color:var(--ink);font-size:17px;font-weight:700;line-height:1.45}.e3 .hl b{color:var(--yel);font-size:20px}.e3 .hl span{font-size:14px;font-weight:600}
 .ok{color:#7be0a0}.tight{color:var(--yel)}.bad{color:#ff8a75}
@@ -139,6 +139,23 @@ details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;paddi
 <div id="alerts"></div>
 <details class="fold" id="inp"><summary>입력하기 (공장 · 이동 · 사무실 · 쿠팡)</summary>
 <div class="flow">
+<div class="zone" id="buy" style="--zc:var(--teal)"><h3>발주 구역 (고무자석 · EVA 작업)</h3>
+<p class="mute">대표님이 발주한 것을 여기에 적어요. 수량은 <b>몇 세트를 만들 수 있는 양인지</b>로 적어 주세요.</p>
+<form id="fBuy">
+<div class="row">
+<label class="f">무엇을<select id="bKind"><option value="rubber">고무자석 발주 (지구마그넷)</option><option value="eva">EVA 작업 지시 (한성스폰지)</option></select></label>
+<label class="f">수량 (세트 분량)<input type="number" id="bQty" min="1" inputmode="numeric" placeholder="예: 2000" required></label>
+</div>
+<div class="row" style="margin-top:10px">
+<label class="f">발주한 날<input type="date" id="bDate" required></label>
+<label class="f">들어올 예정일 (모르면 비워 두세요)<input type="date" id="bEta"></label>
+</div>
+<label class="f" style="margin-top:10px">메모 (안 적어도 돼요)<input id="bNote" maxlength="80" placeholder="예: 1차분"></label>
+<div class="btns"><button class="teal">발주 넣기</button><button class="ghost" type="button" data-clear>쓴 것 지우기</button></div>
+<p class="msg" id="bMsg"></p>
+</form>
+<div class="list in" id="buyList"></div>
+</div>
 <div class="zone fz" id="factory"><h3>공장 구역</h3><div class="tiles" id="zF"></div>
 <form id="fWh">
 <h3 style="margin-top:0">창고 재고 (널기 전, 박스로 세어 넣기)</h3>
@@ -278,11 +295,11 @@ const n=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
 const N=v=>Math.round(v).toLocaleString('ko-KR');
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const now=()=>new Date().toISOString();
-const S={recent:[],auto:{},cfg:{},lots:[],days:[],plan:[],orders:[],notes:[],ready:false,v:-1};
+const S={buy:[],recent:[],auto:{},cfg:{},lots:[],days:[],plan:[],orders:[],notes:[],ready:false,v:-1};
 const arr=o=>Object.entries(o||{}).map(([id,data])=>({id,data}));
 
 const t0=today();
-for(const id of ['lotIn','cDate','pDate','whDate'])$(id).value=t0;
+for(const id of ['lotIn','cDate','pDate','whDate','bDate'])$(id).value=t0;
 const lotMv=()=>{$('lotMove').value=$('lotIn').value?addDays($('lotIn').value,n(cfg().dry)):''};$('lotIn').addEventListener('change',lotMv);
 $('mvDate').value=addDays(t0,1);
 const cfg=()=>({lead:30,dry:5,rowSets:40,capRows:18,...S.cfg});
@@ -501,10 +518,12 @@ function renderEasy(){
     dts=l=>l.map(x=>`<div class="d"><b class="num">${N(x.q)}</b>세트 → 사무실 도착<br>빠르면 ${md(x.fast)} · 넉넉하게 <b class="tight">${md(x.safe)}</b></div>`).join(''),
     st=(col,k,v,u,h)=>`<a class="st" href="#${h}" style="--gc:var(--${col})"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${u}</div><div class="go">눌러서 입력 ›</div></a>`,ar='<div class="ar"></div>';
    const pl=by('4'),dr=by('3'),nx=dem[0];
-   const sm=(()=>{if(r.direct==null||r.recDays<3)return null;const per=r.direct+r.cpAvg,w=wh||0;if(!r.outDay)return{far:1,ok:1};const out=addDays(r.outDay,Math.floor(w/per)),need=addDays(out,-(dry+pk+bf)),ord=addDays(need,-n(c.lead));return{out,need,ord,ok:ord>td}})();
+   const bOpen=k=>S.buy.map(d=>d.data).filter(x=>x.kind===k&&!x.done).sort((a,b)=>(a.eta||'9')<(b.eta||'9')?-1:1),rub=bOpen('rubber'),eva=bOpen('eva'),bSum=l=>l.reduce((a,x)=>a+n(x.qty),0),evaOpen=bSum(eva);
+   const bLines=l=>l.length?l.map(x=>`<div class="d"><b class="num">${N(n(x.qty))}</b>세트 분량 · ${md(x.date)} 발주<br>${x.eta?'들어올 예정 <b class="tight">'+md(x.eta)+'</b>'+(x.eta<td?' <b class="bad">(예정일 지남)</b>':''):'<span class="tight">들어올 날짜 미정</span>'}${x.note?'<br>'+esc(x.note):''}</div>`).join(''):'<div class="d bad">진행 중인 발주가 없어요</div>';
+   const sm=(()=>{if(r.direct==null||r.recDays<3)return null;const per=r.direct+r.cpAvg,w=(wh||0)+evaOpen;if(!r.outDay)return{far:1,ok:1};const out=addDays(r.outDay,Math.floor(w/per)),need=addDays(out,-(dry+pk+bf)),ord=addDays(need,-n(c.lead));return{out,need,ord,ok:ord>td}})();
    const smC=!sm?'':`<div class="d"><b class="${sm.ok?'ok':'bad'}" style="font-size:15px">${sm.ok?'충분해요':'보충이 필요해요'}</b></div><div class="d">창고 기준 재고 소진 예상<br><b class="tight" style="font-size:15px">${sm.far?'120일 뒤 ('+md(addDays(td,120))+' 이후)':md(sm.out)+' 무렵'}</b></div>`+(sm.far?'':`<div class="d">창고 보충은 늦어도<br><b>${sm.need<=td?'지금 바로':md(sm.need)+'까지'}</b><br>주문은 <b>${sm.ord<=td?'지금 바로':md(sm.ord)+'까지'}</b></div>`);
    $('eTop').innerHTML='';
-   $('eIn').innerHTML='<div class="fl">'
+   $('eIn').innerHTML='<div class="fl up">'+st('teal','발주 ㉮ 고무자석<br>(지구마그넷)',N(bSum(rub)),'세트 분량 · 진행 중 '+rub.length+'건'+bLines(rub),'buy')+ar+st('teal','발주 ㉯ EVA 작업<br>(한성스폰지)',N(evaOpen),'세트 분량 · 진행 중 '+eva.length+'건'+bLines(eva),'buy')+ar+'<div class="to">① 창고로<br>들어와요</div></div><div class="fl">'
     +st('line','① 창고<br>(널기 전)',wh==null?'—':N(wh),(wh==null?'아직 안 넣음 (0으로 계산)':'세트 · '+(+n(c.whRed))+'박스')+smC,'fWh')+ar
     +st('yel','② 공장<br>냄새 빼는 중',N(r.dryPlan+r.drying),'세트'+(pl.length?`<div class="d">널 예정 <b>${N(r.dryPlan)}</b> · ${pl.map(x=>x.note.replace('이에요','')).join(', ')}</div>`:'')+(r.drying?`<div class="d">하는 중 <b>${N(r.drying)}</b></div>`:'')+dts(pl.concat(dr)),'slotF')+ar
     +st('yel','③ 공장<br>포장 대기 중',N(r.ready),'세트'+dts(by('2')),'slotF')+ar
@@ -517,14 +536,15 @@ function renderEasy(){
       <div><div class="k"><b style="color:var(--yel);font-size:16px">현재</b> ② 냄새 빼는 것을 감안하면<br>앞으로 늘어날 재고</div><div class="v num tight">${dq?'+'+N(dq):'0'}</div><div class="s">${dq?dl.map(x=>`<div class="hl"><b>${md(x.fast)}</b> 뒤로 <b>+${N(x.q)}세트</b><br><span>넉넉하게 보면 ${md(x.safe)}</span></div>`).join('')+`그러면 확정 전 기준 <b class="${cl(pre+dq)}">${N(pre+dq)}</b> · 확정 후 기준 <b class="${cl(post+dq)}">${N(post+dq)}</b>`:'지금 냄새 빼는 것이 없어요'}</div></div></div>
       <p class="s mute">넉넉하게 = 빠른 날짜 + ${bf}일 · 다른 급한 일이 생기면 더 늦어질 수 있어요.</p>`+(()=>{
       if(r.direct==null||r.recDays<3)return '<div class="ref"><h3>창고 보충 시뮬레이션</h3><p class="mute">매출 실적을 받아오면 계산해요.</p></div>';
-      const per=r.direct+r.cpAvg,lead=n(c.lead),proc=dry+pk+bf,w=wh||0,rs=n(c.rowSets)||40,capS=(n(c.capRows)||18)*rs;
+      const per=r.direct+r.cpAvg,lead=n(c.lead),proc=dry+pk+bf,w=(wh||0)+evaOpen,rs=n(c.rowSets)||40,capS=(n(c.capRows)||18)*rs;
       const L=[],row=(k,v)=>L.push(`<tr><th>${k}</th><td>${v}</td></tr>`),by=d=>d<=td?'<b class="bad">지금 바로</b>':`<b class="tight">${md(d)}까지</b>`;
       row('하루에 나가는 양',`판매 ${N(r.direct)} + 쿠팡 로켓 ${N(r.cpAvg)} = 하루 약 <b>${N(per)}세트</b> · 한 달 약 <b>${N(per*30)}세트</b>`);
       row('창고 → 팔 수 있을 때까지',`널기 ${dry}일 + 포장 ${pk}일 + 여유 ${bf}일 = <b>${proc}일</b> · 새로 주문하면 창고 도착까지 <b>${lead}일</b> 더`);
       if(!r.outDay){row('지금 상태','<b class="ok">충분해요</b> · 당장 보충할 필요가 없어요');row('창고 기준 재고 소진 예상',`<b>120일 뒤 (${md(addDays(td,120))} 이후)</b>`)}
       else{const out=addDays(r.outDay,Math.floor(w/per)),need=addDays(out,-proc),ord=addDays(need,-lead),can=addDays(td,lead+proc),gap=diff(out,can);
        row('지금 상태',ord>td?`<b class="ok">충분해요</b> · ${md(ord)}까지는 주문하지 않아도 돼요`:'<b class="bad">보충이 필요해요</b> · 지금 주문해도 늦어요');
-       row('창고 기준 재고 소진 예상',`<b>${md(out)}</b> 무렵 (②~⑤ ${N(r.total+r.dryPlan)}세트 + 창고 ${wh==null?'<b class="tight">아직 안 넣어서 0으로 봤어요</b>':N(w)+'세트'} · 남은 쿠팡 주문도 뺐어요)`);
+       row('창고 기준 재고 소진 예상',`<b>${md(out)}</b> 무렵 (②~⑤ ${N(r.total+r.dryPlan)}세트 + 창고 ${wh==null?'<b class="tight">아직 안 넣어서 0으로 봤어요</b>':N(wh)+'세트'} + EVA 작업 지시 ${N(evaOpen)}세트 · 남은 쿠팡 주문도 뺐어요)`+(eva.some(x=>!x.eta)?'<br><b class="tight">EVA 작업 중 들어올 날짜가 미정인 것이 있어요</b>':'')+(eva.some(x=>x.eta&&addDays(x.eta,proc)>out)?'<br><b class="bad">EVA 작업이 늦게 들어와서 그 전에 잠깐 비는 날이 생길 수 있어요</b>':''));
+       row('발주해 둔 것',`고무자석(지구마그넷) <b>${N(bSum(rub))}세트 분량</b> ${rub.length}건 · EVA 작업(한성스폰지) <b>${N(evaOpen)}세트 분량</b> ${eva.length}건<br>EVA 작업 지시분만 재고에 더했어요. 고무자석은 EVA 작업의 재료라 두 번 세지 않으려고 더하지 않았어요.`);
        row('창고에 보충돼야 하는 날',`늦어도 ${by(need)} 창고에 들어와야 끊기지 않아요`);
        row('그러려면 주문은',`${by(ord)} 해야 해요`+(gap>0?`<br><b class="bad">오늘 주문해도 ${md(can)}부터 팔 수 있어서 약 ${gap}일(약 ${N(gap*per)}세트) 비어요</b>`:''));
        const q=m=>{const x=per*30*m;return `<b>${N(x)}세트</b> (빨간 자음 ${Math.ceil(x/40)}박스 + 파란 모음 ${Math.ceil(x/100)}박스 · ${Math.ceil(x/capS)}번에 나눠 널기)`};
@@ -535,13 +555,20 @@ function renderEasy(){
     const v=!f?'<b class="bad">지금 계획된 물량으로는 모자라요</b>':s===o.date||(s&&s<=td&&o.date<=td)?'<b class="ok">맞출 수 있어요</b>':f===o.date||(f<=td&&o.date<=td)?`<b class="tight">빠듯해요</b><div class="s">넉넉하게 보면 <b>${s?md(s):'날짜를 알 수 없어요'}</b> · 연장은 이 날짜 뒤로 잡아 주세요</div>`:`<b class="bad">못 맞춰요 · 연장이 필요해요</b><div class="s">빠르면 <b>${md(f)}</b> · 넉넉하게 <b>${s?md(s):'알 수 없어요'}</b> · 연장은 넉넉한 날짜 뒤로 잡아 주세요</div>`;
     return `<tr><td><b>${md(o.date)}</b> ${esc(o.center)}<div class="s">${o.conf?'직원이 확정한 것':'아직 확정 안 한 주문'}</div></td><td><b class="num">${N(o.sets)}</b><span class="s"> 세트</span></td><td>${v}</td></tr>`}).join('')}</table><p class="s mute">날짜가 빠른 주문부터 차례로 채우고, 네이버·지마켓 등 판매(하루 약 ${N(r.direct||0)}세트)도 뺐어요. 도착한 날 바로 포장해 보낸다고 보고 계산했어요.</p>`:'<p class="mute">남은 쿠팡 로켓 주문이 없어요.</p>';
 }
-function renderAll(){renderEasy();renderNow();renderLots();renderDays();renderCfg();renderPlan();renderOrd();renderNotes()}
+function renderBuy(){
+  if(inside('buyList'))return;
+  const kn={rubber:'고무자석 발주 · 지구마그넷',eva:'EVA 작업 지시 · 한성스폰지'},l=S.buy.slice().sort((a,b)=>(!!a.data.done-!!b.data.done)||((a.data.date||'')<(b.data.date||'')?1:-1));
+  $('buyList').innerHTML=l.length?l.map(d=>{const x=d.data,id=esc(d.id);return `<div class="box" style="${x.done?'opacity:.6':''}"><b>${kn[x.kind]||''}</b> · ${md(x.date)} 발주${x.done?' · <b class="ok">'+(x.doneDate?md(x.doneDate)+' ':'')+'받았어요</b>':''}${x.note?' · '+esc(x.note):''}
+    <div class="row" style="margin-top:8px"><label class="f">수량 (세트 분량)<input type="number" min="1" inputmode="numeric" value="${n(x.qty)}" data-b="qty" data-id="${id}"></label><label class="f">들어올 예정일<input type="date" value="${esc(x.eta||'')}" data-b="eta" data-id="${id}"></label></div>
+    <div class="btns"><button type="button" class="teal" data-b="${x.done?'undo':'done'}" data-id="${id}">${x.done?'되돌리기 (아직 안 받았어요)':'받았어요 (끝)'}</button><button type="button" class="ghost" data-b="del" data-id="${id}">지우기</button></div></div>`}).join(''):'<p class="mute">아직 넣은 발주가 없어요.</p>';
+}
+function renderAll(){renderEasy();renderBuy();renderNow();renderLots();renderDays();renderCfg();renderPlan();renderOrd();renderNotes()}
 renderAll();
 
 /* 서버와 주고받기 */
 function take(st){
   if(st.v===S.v&&S.ready)return;
-  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};S.days=arr(S.auto.days);S.plan=arr(st.plan);S.recent=Object.values(S.auto.orders||{}).filter(o=>o.date>addDays(today(),-30));S.pushed=!!st.cpOrders;S.ordAt=(st.cpOrders||S.auto).at;S.orders=Object.entries(st.cpOrders?st.cpOrders.list:S.auto.orders||{}).filter(([,o])=>st.cpOrders||o.date>addDays(today(),-30)).map(([id,o])=>({id,data:{date:o.date,sets:n(o.qty),acc:o.acc,po:o.po,center:o.center||'',g:o.acc==='g'?n(o.qty):0,r:o.acc==='r'?n(o.qty):0}}));S.notes=arr(st.notes);
+  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};S.days=arr(S.auto.days);S.plan=arr(st.plan);S.recent=Object.values(S.auto.orders||{}).filter(o=>o.date>addDays(today(),-30));S.pushed=!!st.cpOrders;S.ordAt=(st.cpOrders||S.auto).at;S.orders=Object.entries(st.cpOrders?st.cpOrders.list:S.auto.orders||{}).filter(([,o])=>st.cpOrders||o.date>addDays(today(),-30)).map(([id,o])=>({id,data:{date:o.date,sets:n(o.qty),acc:o.acc,po:o.po,center:o.center||'',g:o.acc==='g'?n(o.qty):0,r:o.acc==='r'?n(o.qty):0}}));S.notes=arr(st.notes);S.buy=arr(st.buy);
   const first=!S.ready;S.ready=true;renderAll();
   
 }
@@ -632,8 +659,13 @@ $('nPlace').addEventListener('change',()=>{try{localStorage.setItem('rnp-red-pla
 
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-clear]');if(!b)return;const f=b.closest('form');
   f.querySelectorAll('input:not([type=date]),textarea').forEach(i=>{i.value=''});f.querySelectorAll('select').forEach(x=>{x.selectedIndex=0});
-  f.querySelectorAll('input[type=date]').forEach(i=>{i.value=i.id==='mvDate'?addDays(today(),1):i.id==='lotMove'?addDays(today(),n(cfg().dry)):today()});lotCalc();const m=f.querySelector('.msg');if(m)m.textContent='쓴 것을 지웠어요.'});
+  f.querySelectorAll('input[type=date]').forEach(i=>{i.value=i.id==='bEta'?'':i.id==='mvDate'?addDays(today(),1):i.id==='lotMove'?addDays(today(),n(cfg().dry)):today()});lotCalc();const m=f.querySelector('.msg');if(m)m.textContent='쓴 것을 지웠어요.'});
 lotMv();
+$('fBuy').addEventListener('submit',async e=>{e.preventDefault();const q=Math.round(n($('bQty').value)),d=$('bDate').value;if(q<=0||!d){$('bMsg').textContent='수량과 발주한 날을 넣어 주세요.';return}
+  if(await send('bMsg',put('buy',newId('b'),{kind:$('bKind').value,qty:q,date:d,eta:$('bEta').value||'',note:$('bNote').value.trim(),at:now()}),N(q)+'세트 분량 발주를 넣었어요.')){$('bQty').value='';$('bNote').value='';$('bEta').value=''}});
+$('buyList').addEventListener('click',async e=>{const b=e.target.closest('button[data-b]');if(!b)return;const id=b.dataset.id,k=b.dataset.b;
+  if(k==='del'){if(sure(b,'지우기'))await send('bMsg',{type:'del',col:'buy',id},'지웠어요.')}else await send('bMsg',put('buy',id,k==='done'?{done:true,doneDate:today()}:{done:false,doneDate:''}),k==='done'?'받은 것으로 바꿨어요. 창고 박스 수도 다시 넣어 주세요.':'되돌렸어요.')});
+$('buyList').addEventListener('change',async e=>{const i=e.target.closest('input[data-b]');if(!i)return;const k=i.dataset.b;if(k==='qty'&&Math.round(n(i.value))<=0)return;await send('bMsg',put('buy',i.dataset.id,k==='qty'?{qty:Math.round(n(i.value))}:{eta:i.value||''}),'고쳤어요.')});
 for(const [i,k] of [['ePk','packDays'],['eBf','buf']])$(i).addEventListener('change',()=>{const v=Math.round(n($(i).value));if(v>=0&&v<=30)send('eMsg',{type:'cfg',data:{[k]:v}},'바꿨어요.')});
 const openFor=h=>{const t=h&&h.length>1&&document.getElementById(h.slice(1));for(let p=t;p&&p.tagName;p=p.parentNode)if(p.tagName==='DETAILS')p.open=true;return t};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){const t=openFor(a.getAttribute('href'));if(t)setTimeout(()=>t.scrollIntoView(),0)}});

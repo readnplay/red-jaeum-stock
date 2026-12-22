@@ -85,6 +85,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 .arrow.mv{--ac:var(--teal)}.arrow.sell{--ac:var(--red)}.arrow.sell::after{display:none}
 .arrow .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 #top{margin-bottom:12px}[hidden]{display:none!important}
+body.mail nav,body.mail .flow,body.mail #now>h3,body.mail .legend,body.mail #bars,body.mail #how,body.mail #memo,body.mail #alerts,body.mail #status{display:none}body.mail main{padding-bottom:16px}body.mail section{border:0;padding-bottom:0}
 .selc{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);min-height:32px}.selc input{width:24px;min-height:24px;height:24px;padding:0;accent-color:var(--red)}
 .ref{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px}.ref h3{margin:0 0 8px;font-size:16px}.ref .s{font-size:13px;color:var(--mute);font-weight:400}.ref .s b{color:var(--ink)}.refg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.refc{background:var(--card);border-radius:12px;padding:10px;text-align:center}.refc .k{font-size:15px}.refc .v{font-size:26px;line-height:1.15}.refc .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}.refc .ol{margin-top:6px;text-align:start;border-top:1px solid var(--line);padding-top:6px}
 .facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px;font-size:14px;color:var(--mute)}.facts span{background:var(--card);border-radius:99px;padding:5px 12px}.facts b{color:var(--ink)}
@@ -505,6 +506,7 @@ $('nPlace').addEventListener('change',()=>{try{localStorage.setItem('rnp-red-pla
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-clear]');if(!b)return;const f=b.closest('form');
   f.querySelectorAll('input:not([type=date]),textarea').forEach(i=>{i.value=''});f.querySelectorAll('select').forEach(x=>{x.selectedIndex=0});
   f.querySelectorAll('input[type=date]').forEach(i=>{i.value=i.id==='mvDate'?addDays(today(),1):today()});lotCalc();const m=f.querySelector('.msg');if(m)m.textContent='쓴 것을 지웠어요.'});
+if(/[?&]mail\b/.test(location.search))document.body.classList.add('mail');
 pull();
 setInterval(()=>{if(!document.hidden)pull()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});

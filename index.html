@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>빨강 자음판 재고</title>
+<title>리드앤플레이 빨간색 자음 재고</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -98,7 +98,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 </head>
 <body>
 <main>
-<h1>빨강 자음판 재고</h1>
+<h1>리드앤플레이 빨간색 자음 재고</h1>
 <p class="mute">공장에 널어 둔 것부터 사무실, 판매, 쿠팡 출고까지 한 화면에서 봐요. 모든 수량은 <b>세트(개)</b>로 적어요. (1세트 = 빨강 자음판 2장)</p>
 <p id="status">불러오는 중…</p>
 <nav><a href="#now">지금</a><a href="#factory">공장</a><a href="#office">사무실</a><a href="#coupang">쿠팡</a><a href="#memo">메모</a></nav>
@@ -199,6 +199,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 <form id="fPlan">
 <h3 style="margin-top:0">쿠팡 로켓 · 위킵 출고 예정 (직원이 날짜·수량을 정해요)</h3>
 <div class="row">
+<label class="f" style="grid-column:1/-1">쿠팡 주문 선택 (고르면 수량·날짜가 채워져요. 그다음 고쳐서 넣어요)<select id="pRef"></select></label>
 <label class="f">어디로<select id="pDest"><option value="cp">쿠팡 로켓</option><option value="wk">위킵</option></select></label>
 <label class="f">보낼 날<input type="date" id="pDate" required></label>
 <label class="f">수량 (세트)<input type="number" id="pSets" inputmode="numeric" min="1" required></label>
@@ -210,7 +211,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 </form>
 <div class="list" id="planList"></div>
 <details id="planDoneBox"><summary>보낸 출고 (최근 10개)</summary><div class="list" id="planDone"></div></details>
-<div class="box" id="ordBox"><h3 style="margin-top:0">쿠팡 로켓 주문량 (자동, 참고용)</h3><p class="mute">매출 실적에서 자동으로 보여요. 재고 계산에는 안 넣어요. 언제 입고시킬지는 위 '출고 예정'에 직접 넣어 주세요.</p><div class="list" id="ordList"></div></div>
+<div class="box" id="ordBox"><h3 style="margin-top:0">쿠팡 로켓 주문 (자동, 참고용)</h3><p class="mute" id="ordAt"></p><p class="mute">재고 계산에는 안 넣어요. 주문을 골라 '이 주문으로 출고 예정 넣기'를 누르고, 수량과 입고 날짜를 조정해서 넣어 주세요.</p><div class="list" id="ordList"></div></div>
 </section>
 
 <section id="memo">
@@ -382,13 +383,18 @@ function renderCfg(){
 function renderPlan(){
   if(inside('planList'))return;
   const open=S.plan.filter(p=>!p.data.done).sort((a,b)=>(!!a.data.packed-!!b.data.packed)||(a.data.date<b.data.date?-1:1));
-  $('planList').innerHTML=open.length?open.map(p=>{const x=p.data;return `<div class="item ${x.packed?'office':'ready'}" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(n(x.sets))}세트</span><span class="tag">${x.dest==='wk'?'위킵':'쿠팡 로켓'} · ${x.packed?'포장 완료 (참고)':'이제 포장해야 함'} · ${md(x.date)}</span></div>${x.note?`<div class="mute">${esc(x.note)}</div>`:''}<div class="row"><label class="f">보낼 날<input type="date" value="${esc(x.date||'')}" data-f="date"></label><label class="f">수량 (세트)<input type="number" inputmode="numeric" min="1" value="${n(x.sets)}" data-f="sets"></label></div><div class="btns">${x.packed?'<button data-act="sent">보냄</button><button class="ghost" data-act="unpack">포장 전으로</button>':'<button class="teal" data-act="pack">포장 완료</button>'}<button class="ghost" data-act="pdel">지우기</button></div></div>`}).join(''):'<p class="mute">출고 예정이 없어요.</p>';
+  $('planList').innerHTML=open.length?open.map(p=>{const x=p.data;return `<div class="item ${x.packed?'office':'ready'}" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(n(x.sets))}세트</span><span class="tag">${x.dest==='wk'?'위킵':'쿠팡 로켓'} · ${x.packed?'포장 완료 (참고)':'이제 포장해야 함'} · ${md(x.date)}</span></div>${x.ref?`<div class="mute">${accName(x.acc)} 발주 ${esc(x.po)} · 원래 주문 <b>${N(n(x.oSets))}세트 · ${md(x.oDate)}</b>${n(x.oSets)!==n(x.sets)||x.oDate!==x.date?` → 조정 <b style="color:var(--yel)">${N(n(x.sets))}세트 · ${md(x.date)}</b>`:' (그대로)'}</div>`:''}${x.note?`<div class="mute">${esc(x.note)}</div>`:''}<div class="row"><label class="f">보낼 날<input type="date" value="${esc(x.date||'')}" data-f="date"></label><label class="f">수량 (세트)<input type="number" inputmode="numeric" min="1" value="${n(x.sets)}" data-f="sets"></label></div><div class="btns">${x.packed?'<button data-act="sent">보냄</button><button class="ghost" data-act="unpack">포장 전으로</button>':'<button class="teal" data-act="pack">포장 완료</button>'}<button class="ghost" data-act="pdel">지우기</button></div></div>`}).join(''):'<p class="mute">출고 예정이 없어요.</p>';
   const done=S.plan.filter(p=>p.data.done).sort((a,b)=>a.data.doneDate<b.data.doneDate?1:-1).slice(0,10);
   $('planDone').innerHTML=done.length?done.map(p=>{const x=p.data;return `<div class="item office" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(n(x.sets))}세트</span><span class="tag">${md(x.doneDate)} 보냄</span></div><div class="btns"><button class="ghost" data-act="unsent">보냄 취소</button></div></div>`}).join(''):'<p class="mute">아직 없어요.</p>';
 }
+const accName=a=>a==='r'?'리드앤플레이':'가온텍';
+const ordLabel=o=>`${accName(o.data.acc)} · ${md(o.data.date)} · ${N(o.data.sets)}세트 · 발주 ${o.data.po}`;
 function renderOrd(){
-  const o=S.orders.slice().sort((a,b)=>a.id<b.id?1:-1);
-  $('ordList').innerHTML=o.length?o.map(p=>`<div class="item"><div class="top"><span class="q num">${N(n(p.data.sets))}세트</span><span class="tag">${md(p.id)} 주문</span></div><div class="mute">가온텍 ${N(p.data.g)} · 리드앤플레이 ${N(p.data.r)}</div></div>`).join(''):'<p class="mute">최근 30일 주문이 없어요.</p>';
+  {const t=S.ordAt&&new Date(S.ordAt);$('ordAt').textContent=t?`${S.pushed?'쿠팡 새벽 작업이':'매출 실적에서'} ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}에 가져온 주문이에요.${S.pushed?'':' (최근 30일)'}`:''}
+  const used=new Set(S.plan.map(p=>p.data.ref).filter(Boolean));
+  const o=S.orders.slice().sort((a,b)=>a.data.date<b.data.date?1:-1);
+  $('ordList').innerHTML=o.length?o.map(p=>{const pl=S.plan.find(x=>x.data.ref===p.id)?.data;return `<div class="item ${pl?'office':''}" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(p.data.sets)}세트</span><span class="tag">${md(p.data.date)} · ${accName(p.data.acc)}</span></div><div class="mute">발주 ${esc(p.data.po)}${pl?` · <b style="color:var(--teal)">출고 예정에 넣음: ${N(n(pl.sets))}세트 · ${md(pl.date)}</b>`:''}</div>${pl?'':'<div class="btns"><button data-act="pick">이 주문으로 출고 예정 넣기</button></div>'}</div>`}).join(''):'<p class="mute">들어와 있는 주문이 없어요.</p>';
+  if(document.activeElement!==$('pRef')){const v=$('pRef').value;$('pRef').innerHTML='<option value="">직접 입력 (주문 선택 안 함)</option>'+o.filter(x=>!used.has(x.id)).map(x=>`<option value="${esc(x.id)}">${esc(ordLabel(x))}</option>`).join('');$('pRef').value=[...$('pRef').options].some(z=>z.value===v)?v:''}
 }
 function renderNotes(){
   const ns=S.notes.slice().sort((a,b)=>a.data.at<b.data.at?1:-1).slice(0,40);
@@ -403,7 +409,7 @@ renderAll();
 /* 서버와 주고받기 */
 function take(st){
   if(st.v===S.v&&S.ready)return;
-  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};S.days=arr(S.auto.days);S.plan=arr(st.plan);S.orders=Object.entries(S.auto.rocket||{}).filter(([d])=>d>addDays(today(),-30)).map(([id,q])=>{const g=typeof q==='number'?q:n(q.g),r=typeof q==='number'?0:n(q.r);return {id,data:{date:id,sets:g+r,g,r}}});S.notes=arr(st.notes);
+  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};S.days=arr(S.auto.days);S.plan=arr(st.plan);S.pushed=!!st.cpOrders;S.ordAt=(st.cpOrders||S.auto).at;S.orders=Object.entries(st.cpOrders?st.cpOrders.list:S.auto.orders||{}).filter(([,o])=>st.cpOrders||o.date>addDays(today(),-30)).map(([id,o])=>({id,data:{date:o.date,sets:n(o.qty),acc:o.acc,po:o.po,g:o.acc==='g'?n(o.qty):0,r:o.acc==='r'?n(o.qty):0}}));S.notes=arr(st.notes);
   const first=!S.ready;S.ready=true;renderAll();
   
 }
@@ -457,7 +463,10 @@ $('fSet').addEventListener('submit',e=>{e.preventDefault();
   send('sMsg',{type:'cfg',data:{lead:Math.max(0,Math.round(n($('sLead').value))),dry:Math.max(0,Math.round(n($('sDry').value))),rowSets:Math.max(1,Math.round(n($('sRow').value))||40),capRows:Math.max(1,Math.round(n($('sCap').value))||18)}})});
 
 $('fPlan').addEventListener('submit',async e=>{e.preventDefault();const s=Math.round(n($('pSets').value));if(s<=0)return;
-  if(await send('pMsg',put('plan',newId('p'),{date:$('pDate').value,sets:s,note:$('pNote').value.trim().slice(0,100),done:false,...($('pDest').value==='wk'?{dest:'wk'}:{}),...($('pSt').value==='packed'?{packed:true,refOnly:true}:{}),at:now()}))){$('pSets').value='';$('pNote').value=''}});
+  if(await send('pMsg',put('plan',newId('p'),{date:$('pDate').value,sets:s,note:$('pNote').value.trim().slice(0,100),done:false,...($('pDest').value==='wk'?{dest:'wk'}:{}),...(()=>{const o=S.orders.find(x=>x.id===$('pRef').value);return o?{ref:o.id,oSets:o.data.sets,oDate:o.data.date,acc:o.data.acc,po:o.data.po}:{}})(),...($('pSt').value==='packed'?{packed:true,refOnly:true}:{}),at:now()}))){$('pSets').value='';$('pNote').value='';$('pRef').value=''}});
+const pickOrd=id=>{const o=S.orders.find(x=>x.id===id);if(!o)return;$('pRef').value=id;$('pDest').value='cp';$('pSets').value=o.data.sets;$('pDate').value=o.data.date<today()?today():o.data.date};
+$('pRef').addEventListener('change',()=>pickOrd($('pRef').value));
+$('ordList').addEventListener('click',e=>{const b=e.target.closest('button[data-act=pick]');if(!b)return;pickOrd(b.closest('.item').dataset.id);$('fPlan').scrollIntoView({block:'center'});$('pSets').focus()});
 for(const box of ['planList','planDone'])$(box).addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.closest('.item').dataset.id,a=b.dataset.act;
   if(a==='pack')send('pMsg',put('plan',id,{packed:true,packedDate:today()}),'포장 완료로 바꿨어요. 사무실 재고에서 빠졌어요.');
   if(a==='unpack')send('pMsg',put('plan',id,{packed:false,packedDate:'',refOnly:false}),'포장 전으로 돌렸어요.');

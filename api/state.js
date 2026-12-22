@@ -41,22 +41,25 @@ async function fetchSales() {
   const h = rows[0], ix = n => h.indexOf(n);
   const [D, C, P, V, Q, K] = ['날짜', '판매처', '제품', '세부분류', '수량', '주문키'].map(ix);
   if ([D, C, P, V, Q, K].includes(-1)) throw new Error('sales columns');
-  const days = {}, rocket = {};
+  const days = {}, rocket = {}, ord = {};
   for (const x of rows.slice(1)) {
     if (x[P] !== '자석글자 한글' || x[V] !== '빨강자음' || !(x[D] >= from)) continue;
     const q = Number(x[Q]) || 0, ch = x[C];
     if (ch === '쿠팡로켓') { // 주문키 'R:계정:...' 에서 계정을 읽어요
       const acc = (x[K] || '').split(':')[1] === '리드앤플레이' ? 'r' : 'g';
       const o = rocket[x[D]] || (rocket[x[D]] = { g: 0, r: 0 });
-      o[acc] += q; continue;
+      o[acc] += q;
+      const po = (x[K] || '').split(':')[2] || '', id = acc + '-' + po + '-' + x[D];
+      (ord[id] || (ord[id] = { acc, po, date: x[D], qty: 0 })).qty += q;
+      continue;
     }
     const d = days[x[D]] || (days[x[D]] = { naver: 0, gmarket: 0, other: 0 });
     if (ch === '네이버' || ch === 'N배송') d.naver += q; else if (ch === '지마켓') d.gmarket += q; else d.other += q;
   }
-  return { ver: 2, days, rocket, from, at: new Date().toISOString() };
+  return { ver: 3, days, rocket, orders: ord, from, at: new Date().toISOString() };
 }
 async function syncIfStale(st) {
-  if (st.auto && st.auto.ver === 2 && st.auto.at && Date.now() - Date.parse(st.auto.at) < 10 * 60e3) return st;
+  if (st.auto && st.auto.ver === 3 && st.auto.at && Date.now() - Date.parse(st.auto.at) < 10 * 60e3) return st;
   try {
     const auto = await fetchSales();
     const next = { ...st, auto, v: st.v + 1 };
@@ -67,6 +70,18 @@ async function syncIfStale(st) {
 function apply(st, op) {
   const ok = x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x);
   const small = d => d && typeof d === 'object' && !Array.isArray(d) && JSON.stringify(d).length < 2000;
+  if (op.type === 'orders' && Array.isArray(op.list) && op.list.length <= 300) { // 쿠팡 세션의 새벽 작업이 보내는 '지금 들어와 있는 로켓 주문'
+    const list = {};
+    for (const o of op.list) {
+      const acc = o.acc === '리드앤플레이' || o.acc === 'r' ? 'r' : 'g', po = String(o.po || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(o.date) ? o.date : '', qty = Math.round(Number(o.qty) || 0);
+      if (!po || !date || qty <= 0) continue;
+      const id = acc + '-' + po + '-' + date;
+      (list[id] || (list[id] = { acc, po, date, qty: 0 })).qty += qty;
+    }
+    st.cpOrders = { at: new Date().toISOString(), list };
+    return true;
+  }
   if (op.type === 'cfg' && small(op.data)) { st.cfg = { ...st.cfg, ...op.data }; return true; }
   if (!COLS.includes(op.col) || !ok(op.id)) return false;
   if (op.type === 'del') { delete st[op.col][op.id]; return true; }

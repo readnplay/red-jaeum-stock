@@ -374,7 +374,7 @@ function renderLots(){
    <div class="top"><span class="q num">${N(n(l.qty))}세트 <span class="s" style="font-size:15px;font-weight:500">(${+(n(l.qty)/n(cfg().rowSets||40)).toFixed(1)}열)</span></span><span class="tag">${stName[l.status]||''}</span></div>
    <div>널어 놓은 날 ${md(l.inDate)} · ${l.status==='drying'?'냄새 뺀 지':'널어 둔 지'} ${Math.max(0,diff(l.inDate,today()))}일${l.status==='drying'&&l.inDate>today()?' · <b style="color:var(--yel)">널 예정 (아직 안 널었어요 · 가용 재고에서 뺌)</b>':''}${l.note?' · '+esc(l.note):''}</div>
    <label class="f">이동 예상 날짜${late?' <b style="color:var(--yel)">(지났어요)</b>':''}<input type="date" value="${esc(l.moveDate||'')}" data-act="move"></label>
-   <div class="btns">${l.status==='drying'?'<button class="red" data-act="ready">냄새 다 빠짐</button>':''}${l.status==='ready'?'<button class="teal" data-act="packed">포장 끝</button>':''}${l.status==='packed'?'<button data-act="arrive">사무실 도착</button>':''}<button class="ghost" data-act="back">한 단계 앞으로</button><button class="ghost" data-act="del">지우기</button></div></div>`};
+   <div class="btns">${l.status==='drying'&&l.inDate>today()?'<button class="yel" data-act="hung" style="background:var(--yel);color:#1a1a1a">널었음 (오늘 널었어요)</button>':''}${l.status==='drying'&&l.inDate<=today()?'<button class="red" data-act="ready">냄새 다 빠짐</button>':''}${l.status==='ready'?'<button class="teal" data-act="packed">포장 끝</button>':''}${l.status==='packed'?'<button data-act="arrive">사무실 도착</button>':''}<button class="ghost" data-act="back">한 단계 앞으로</button><button class="ghost" data-act="del">지우기</button></div></div>`};
   const open=S.lots.filter(d=>d.data.status!=='office').sort((a,b)=>(a.data.moveDate||'')<(b.data.moveDate||'')?-1:1);
   const f=open.filter(d=>d.data.status!=='packed'),k=open.filter(d=>d.data.status==='packed');
   $('lotList').innerHTML=f.length?f.map(card).join(''):'<p class="mute">공장에 널어 둔 것이 없어요.</p>';
@@ -459,6 +459,7 @@ const prev={ready:'drying',packed:'ready'};
 function lotAct(act,id,el){
   const st=S.lots.find(l=>l.id===id)?.data.status,P=d=>put('lots',id,d);
   if(act==='move')return send('lotMsg',P({moveDate:el.value}),'옮길 날을 바꿨어요.');
+  if(act==='hung')return send('lotMsg',P({inDate:today(),moveDate:addDays(today(),n(cfg().dry))}),'널었음으로 바꿨어요. 오늘부터 냄새 빼는 중이에요.');
   if(act==='ready')return send('lotMsg',P({status:'ready',readyDate:today()}),'포장 대기 중으로 바꿨어요.');
   if(act==='packed')return send('lotMsg',P({status:'packed',packedDate:today()}),'포장 끝으로 바꿨어요.');
   if(act==='arrive')return send('lotMsg',P({status:'office',arrivedDate:today()}),'사무실 도착으로 바꿨어요.');

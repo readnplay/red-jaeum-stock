@@ -1,20 +1,21 @@
-// 빨강 자음 재고: 상태 한 덩어리를 Upstash Redis에 저장해요. 키는 환경변수에서만 읽어요.
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const KEY = 'redjaeum:state';
+// 빨강 자음 재고: 상태 한 덩어리를 Neon(Postgres)에 저장해요. 접속 주소는 환경변수에서만 읽어요.
+const { neon } = require('@neondatabase/serverless');
+const DBURL = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const sql = DBURL ? neon(DBURL) : null;
 const COLS = ['lots', 'days', 'plan', 'orders', 'notes'];
 const EMPTY = () => ({ v: 0, cfg: {}, lots: {}, days: {}, plan: {}, orders: {}, notes: {} });
-const SCRIPT = "local c=redis.call('GET',KEYS[1]) local v=0 if c then v=cjson.decode(c).v end if v==tonumber(ARGV[1]) then redis.call('SET',KEYS[1],ARGV[2]) redis.call('SET',KEYS[2],ARGV[2]) return 1 end return 0";
-
-async function redis(cmd) {
-  const r = await fetch(URL_, { method: 'POST', headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
-  const j = await r.json();
-  if (j.error) throw new Error(j.error);
-  return j.result;
+let ready = false;
+async function init() {
+  if (ready) return;
+  await sql`CREATE TABLE IF NOT EXISTS stock_state (k text PRIMARY KEY, ver int NOT NULL, body jsonb NOT NULL)`;
+  await sql`CREATE TABLE IF NOT EXISTS stock_backup (d date PRIMARY KEY, body jsonb NOT NULL)`;
+  await sql`INSERT INTO stock_state (k, ver, body) VALUES ('main', 0, ${JSON.stringify(EMPTY())}::jsonb) ON CONFLICT (k) DO NOTHING`;
+  ready = true;
 }
 async function load() {
-  const s = await redis(['GET', KEY]);
-  return s ? { ...EMPTY(), ...JSON.parse(s) } : EMPTY();
+  await init();
+  const r = await sql`SELECT ver, body FROM stock_state WHERE k = 'main'`;
+  return { ...EMPTY(), ...r[0].body, v: r[0].ver };
 }
 function apply(st, op) {
   const ok = x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x);
@@ -34,7 +35,7 @@ function apply(st, op) {
 }
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!URL_ || !TOKEN) return res.status(500).json({ error: 'no_store' });
+  if (!sql) return res.status(500).json({ error: 'no_store' });
   try {
     if (req.method === 'GET') return res.status(200).json(await load());
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
@@ -43,9 +44,13 @@ module.exports = async (req, res) => {
       const st = await load(), v = st.v;
       if (!apply(st, op || {})) return res.status(400).json({ error: 'bad_op' });
       st.v = v + 1;
-      const bak = 'redjaeum:bak:' + new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-      if (await redis(['EVAL', SCRIPT, '2', KEY, bak, String(v), JSON.stringify(st)]) === 1) return res.status(200).json(st);
+      const body = JSON.stringify(st);
+      const u = await sql`UPDATE stock_state SET ver = ${v + 1}, body = ${body}::jsonb WHERE k = 'main' AND ver = ${v} RETURNING ver`;
+      if (u.length) {
+        await sql`INSERT INTO stock_backup (d, body) VALUES ((now() AT TIME ZONE 'Asia/Seoul')::date, ${body}::jsonb) ON CONFLICT (d) DO UPDATE SET body = EXCLUDED.body`;
+        return res.status(200).json(st);
+      }
     }
     return res.status(409).json({ error: 'busy' });
-  } catch (e) { return res.status(500).json({ error: 'server' }); }
+  } catch (e) { console.error(e); return res.status(500).json({ error: 'server' }); }
 };

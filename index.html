@@ -30,7 +30,7 @@ section{padding:22px 0;border-bottom:1px solid var(--line);scrollbar-width:none}
 .tile .k{font-size:15px;color:var(--mute)}
 .tile .v{font-size:40px;line-height:1.1}
 .tile .s{font-size:14px;color:var(--mute)}
-.tile.big{grid-column:1/-1;background:var(--red)}
+.tile.big{background:var(--red)}.tile.av{background:var(--blue)}#top{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .tile.big .k,.tile.big .s{color:#ffe9e4}
 .tile.big .v{font-size:46px}
 .warn{background:var(--yel);color:#1b1b1b;border-radius:12px;padding:10px 14px;font-weight:700;margin:10px 0}
@@ -85,7 +85,7 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 .arrow.mv{--ac:var(--teal)}.arrow.sell{--ac:var(--red)}.arrow.sell::after{display:none}
 .arrow .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 #top{margin-bottom:12px}
-.glance{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.glance{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .glance a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:12px;padding:8px 6px;text-align:center;border-top:5px solid var(--gc)}
 .glance .k{font-size:13px;color:var(--mute);line-height:1.25;min-height:2.5em;display:grid;place-items:center}
 .glance .v{font-size:26px;line-height:1.1;white-space:nowrap}
@@ -103,9 +103,9 @@ td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 
 <section id="now">
 <h2>지금 재고와 앞으로</h2>
+<div class="tiles" id="top"></div>
 <div class="glance" id="glance"></div>
 <div id="alerts"></div>
-<div class="tiles" id="top"></div>
 <div class="flow">
 <div class="zone fz" id="factory"><h3>공장 구역</h3><div class="tiles" id="zF"></div><div id="slotF"></div></div>
 <div class="arrow mv"><div class="box2"><div class="t">이동 예정 (공장 → 사무실)</div><div id="zM"></div>
@@ -260,13 +260,13 @@ function compute(){
   if(S.auto.at){const f7=addDays(td,-8);r.recDays=7;r.direct=S.days.filter(d=>d.id>f7&&d.id<td).reduce((a,d)=>a+sold(d.data),0)/7}
   const from=addDays(td,-28);
   r.cpAvg=S.plan.filter(p=>p.data.done&&p.data.doneDate>from&&p.data.doneDate<=td).reduce((a,p)=>a+n(p.data.sets),0)/28;
-  r.total=r.office==null?null:r.office+r.drying+r.ready+r.packed;
+  r.total=(r.office||0)+r.drying+r.ready+r.packed;r.avail=r.total-r.planOpen;
   r.proj=[];r.outDay=null;r.officeOut=null;
-  if(r.office!=null&&r.direct!=null&&r.recDays>=3){
+  if(r.direct!=null&&r.recDays>=3){
     const open=S.plan.filter(p=>!p.data.done).map(p=>p.data);
     const last=open.reduce((a,p)=>p.date>a?p.date:a,'');
     const move=lots.filter(l=>l.status!=='office');
-    let tot=r.total,off=r.office;
+    let tot=r.total,off=r.office||0;
     for(let i=0;i<120;i++){
       const day=addDays(td,i);
       let out=r.direct+open.filter(p=>i===0?p.date<=day:p.date===day).reduce((a,p)=>a+n(p.sets),0);
@@ -285,17 +285,18 @@ function compute(){
 function tile(k,v,s,cls=''){return `<div class="tile ${cls}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s||''}</div></div>`}
 function renderNow(){
   const r=compute(),c=cfg(),td=today(),a=[];
-  if(S.ready&&!r.hasCount)a.push('사무실 재고를 아직 안 셌어요. 사무실 칸에 직접 센 수를 넣어 주세요.');
+  if(S.ready&&!r.hasCount)a.push('사무실 재고를 아직 안 넣었어요. 사무실 구역에 센 수를 넣으면 가용 재고에 더해져요.');
   else if(S.ready&&r.recDays<3)a.push('매출 실적을 아직 못 받아왔어요. 잠시 뒤 다시 열어 주세요.');
   if(r.office!=null&&r.office<0)a.push('사무실 계산값이 0보다 작아요. 사무실 재고를 다시 세어 넣어 주세요.');
   $('alerts').innerHTML=a.map(x=>`<div class="warn">${esc(x)}</div>`).join('');
-  let big;
-  if(r.outDay){const d=diff(td,r.outDay);big=tile('빨강 자음판이 떨어지는 날',md(r.outDay),`${d}일 뒤 · 다음 판은 <b>${r.orderBy<=td?'지금 바로':md(r.orderBy)+'까지'}</b> 주문해야 제때 와요 (걸리는 날 ${n(c.lead)}일 + 널기 ${n(c.dry)}일)`,'big')}
-  else if(r.proj.length)big=tile('빨강 자음판이 떨어지는 날','120일 넘음','지금 판매 속도로는 넉넉해요','big');
-  else big=tile('빨강 자음판이 떨어지는 날','—','시작 숫자와 판매량이 있어야 계산해요','big');
+  const per=r.direct==null?null:r.direct+r.cpAvg,noOff=r.office==null?' · 사무실 재고는 아직 안 넣어서 뺐어요':'';
+  let big=tile('현재 가용 재고',N(r.avail)+'<span style="font-size:20px"> 세트</span>',`공장 ${N(r.drying+r.ready+r.packed)} + 사무실 ${r.office==null?'?':N(r.office)} − 쿠팡 로켓 출고 예정 ${N(r.planOpen)}${noOff}`,'big av');
+  if(r.outDay){const d=diff(td,r.outDay);big+=tile('가용 가능 날짜',md(r.outDay)+'<span style="font-size:20px"> 까지</span>',`앞으로 ${d}일 · 하루 ${N(per)}세트 판매 기준 (네이버·지마켓 등 최근 7일 평균) · 다음 판은 <b>${r.orderBy<=td?'지금 바로':md(r.orderBy)+'까지'}</b> 주문해야 제때 와요`,'big')}
+  else if(r.proj.length)big+=tile('가용 가능 날짜','120일 넘음',`하루 ${N(per)}세트 판매 기준으로 넉넉해요`,'big');
+  else big+=tile('가용 가능 날짜','—','매출 실적을 받아오면 계산해요','big');
   $('top').innerHTML=big;
   const g=(c,h,k,v,u)=>`<a href="#${h}" style="--gc:var(--${c})"><div class="k">${k}</div><div class="v num">${v}</div><div class="u">${u}</div></a>`;
-  $('glance').innerHTML=g('yel','factory','공장<br>냄새 빼는 중',N(r.drying),'세트')+g('yel','factory','공장<br>포장 대기 중',N(r.ready),'세트')+g('teal','factory','이동 예정<br>(포장 끝)',N(r.packed),'세트')+g('blue','office','사무실<br>지금 재고',r.office==null?'—':N(r.office),'세트')+g('red','coupang','쿠팡 로켓<br>출고 예정',N(r.planOpen),'세트')+g('red','now','떨어지는<br>날',r.outDay?md(r.outDay).replace(/\(.\)/,''):'—',r.outDay?diff(td,r.outDay)+'일 뒤':r.direct==null?'':'하루 '+N(r.direct+r.cpAvg)+'세트 판매');
+  $('glance').innerHTML=g('yel','factory','공장<br>냄새 빼는 중',N(r.drying),'세트')+g('yel','factory','공장<br>포장 대기 중',N(r.ready),'세트')+g('teal','factory','이동 예정<br>(포장 끝)',N(r.packed),'세트')+g('blue','office','사무실<br>지금 재고',r.office==null?'—':N(r.office),'세트')+g('red','coupang','쿠팡 로켓<br>출고 예정',N(r.planOpen),'세트');
   const fac=S.lots.map(d=>d.data).filter(l=>l.status!=='office'&&l.moveDate).sort((x,y)=>x.moveDate<y.moveDate?-1:1)[0];
   const nx=S.plan.map(p=>p.data).filter(p=>!p.done).sort((x,y)=>x.date<y.date?-1:1)[0];
   $('zF').innerHTML=tile('널어 둠<br>(냄새 빼는 중)',N(r.drying),'세트')+tile('널어 둠<br>(포장 대기 중)',N(r.ready),'세트');

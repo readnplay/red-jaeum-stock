@@ -137,7 +137,9 @@ body.mail nav,body.mail .flow,body.mail #now>h3,body.mail .legend,body.mail #bar
 <p class="mute">포장을 끝내고 옮길 수량과 날짜를 넣어요. '포장 대기 중'에서 그만큼 빠져요. (1열 = <span id="rowHint2">40</span>세트)</p>
 <div class="row">
 <label class="f">수량<input type="number" id="mvQty" inputmode="decimal" min="0" step="any" required></label>
-<label class="f">단위<select id="mvUnit"><option value="row">열</option><option value="set">세트</option></select></label>
+<label class="f">단위<select id="mvUnit"><option value="box">박스</option><option value="set">세트</option></select></label>
+<label class="f">1박스에 몇 세트<input type="number" id="mvBox" inputmode="numeric" min="1" step="1" placeholder="예: 40"></label>
+<p class="msg" id="mvCalc" style="grid-column:1/-1;margin:0"></p>
 <label class="f">옮길 날<input type="date" id="mvDate" required></label>
 </div>
 <div class="btns"><button class="teal">이동 예정 넣기</button><button class="ghost" type="button" data-clear>쓴 것 지우기</button></div>
@@ -360,7 +362,7 @@ function renderNow(){
   $('glance').innerHTML=g('line','factory','창고 (널기 전)<br>빨간색 자음',c.whDate?N(n(c.whRed)*40):'—',c.whDate?`세트 · <b>${+n(c.whRed)}박스</b><br>파란색 자음 <b>${N(n(c.whBlue)*100)}세트</b> (${+n(c.whBlue)}박스)<br>${md(c.whDate)} 센 수 · 가용 재고에 안 넣음`:'아직 안 넣음')
    +g('yel','factory','공장<br>냄새 빼는 중',`<span class="two"><span><i>예정</i>${N(r.dryPlan)}</span><span><i>하는 중</i>${N(r.drying)}</span></span>`,`세트 · 예정은 가용 재고에서 뺌`+(dInfo?'<br>'+dInfo:''))
    +g('yel','factory','공장<br>포장 대기 중',N(r.ready),`세트 · ${rows(r.ready)}열`+(rdy.length?`<br>널은 지 <b>${Math.max(0,diff(rOld,td))}일</b>`:''))
-   +g('teal','move','이동 예정<br>(포장 끝)',N(r.packed),'세트<br>'+(c.nextMove?`다음 이동 예정 <b>${md(c.nextMove)}</b>`:'다음 이동 예정일 <b>아직 안 넣음</b>')+'<br>실제 일정은 직접 확인 필요')
+   +g('teal','move','이동 예정<br>(포장 끝)',N(r.packed),'세트'+(n(c.boxSets)>0?' · 약 '+(+(r.packed/n(c.boxSets)).toFixed(1))+'박스':'')+'<br>'+(c.nextMove?`다음 이동 예정 <b>${md(c.nextMove)}</b>`:'다음 이동 예정일 <b>아직 안 넣음</b>')+'<br>실제 일정은 직접 확인 필요')
    +g('blue','office','사무실<br>지금 재고',r.office==null?'—':N(r.office),r.office==null?'아직 안 넣음':`세트<br><b>${md(c.officeDate)}</b> 센 수 기준`)
    +g('red','coupang','쿠팡 로켓<br>이제 포장해야 할 주문',two(r.cpPre,r.cpOpen),'세트 · 가용 재고에서 뺌'+(r.cpUnconf?`<br>아직 확정 안 한 주문 <b>${N(r.cpUnconf)}</b>`:'')+(nx?`<br>다음 출고 <b>${md(nx.date)}</b>`:''))
    +g('line','coupang','쿠팡 로켓 포장 완료<br>(참고)',N(r.planPacked),'세트 · 가용 재고와 상관없음'+(nxP?`<br>다음 출고 <b>${md(nxP.date)}</b>`:''))
@@ -379,7 +381,7 @@ function renderNow(){
     `어제 판매 <b>${y?N(sold(y.data)):0}세트</b>`,`공장 자리 <b>${used}열</b> / ${cap}열 (남은 ${+(cap-used).toFixed(1)}열)`,
 r.outDay?`다음 판 주문 <b>${r.orderBy<=td?'지금 바로':md(r.orderBy)+'까지'}</b>`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}
   $('zF').innerHTML=tile('창고 · 빨간색 자음<br>(널기 전)',c.whDate?N(n(c.whRed)*40):'—',c.whDate?`세트 · <b>${+n(c.whRed)}박스</b> (${N(n(c.whRed)*80)}장)<br>${md(c.whDate)} 센 수`:'아래에 박스 수를 넣어 주세요')+tile('창고 · 파란색 자음<br>(널기 전)',c.whDate?N(n(c.whBlue)*100):'—',c.whDate?`세트 · <b>${+n(c.whBlue)}박스</b> (${N(n(c.whBlue)*100)}장)<br>${md(c.whDate)} 센 수`:'아래에 박스 수를 넣어 주세요')+tile('널어 둠<br>(냄새 빼는 중)',N(r.drying),`${r.dryPlan?'<b style="color:var(--yel)">널 예정 '+N(r.dryPlan)+'세트 ('+rows(r.dryPlan)+'열)는 따로</b> · ':''}세트 · ${rows(r.drying)}열`+(dInfo?'<br>'+dInfo:''))+tile('널어 둠<br>(포장 대기 중)',N(r.ready),`세트 · ${rows(r.ready)}열`)+`<div class="cap"><div>공장 자리 <b>${used}열</b> 사용 / 전체 ${cap}열 · ${used>cap?'<b style="color:var(--red)">'+(+(used-cap).toFixed(1))+'열 넘쳤어요</b>':'남은 자리 <b>'+(+(cap-used).toFixed(1))+'열</b> ('+N((cap-used)*rs)+'세트)'}</div><div class="t"><i style="width:${Math.min(100,used/cap*100)}%"></i></div></div>`;
-  $('zM').innerHTML=`<div class="v num">${N(r.packed)}<span class="s"> 세트 포장 끝</span></div><div class="s">${c.nextMove?'다음 이동 예정: <b>'+md(c.nextMove)+'</b> (실제 일정은 직접 확인 필요)':'다음 이동 예정일을 아래에 넣어 주세요'}</div>`;
+  $('zM').innerHTML=`<div class="v num">${N(r.packed)}<span class="s"> 세트 포장 끝${n(c.boxSets)>0?' · 약 '+(+(r.packed/n(c.boxSets)).toFixed(1))+'박스 (1박스 '+n(c.boxSets)+'세트)':''}</span></div><div class="s">${c.nextMove?'다음 이동 예정: <b>'+md(c.nextMove)+'</b> (실제 일정은 직접 확인 필요)':'다음 이동 예정일을 아래에 넣어 주세요'}</div>`;
   $('zO').innerHTML=tile('지금 쓸 수 있는 재고',r.office==null?'—':N(r.office),r.office==null?'아래에 센 수를 넣어 주세요':'세트'+(r.officeOut&&r.officeOut!==r.outDay?' · 사무실 재고는 '+md(r.officeOut)+'에 비어요':''));
   $('zS').innerHTML=`<div class="pair"><div><div class="s">쿠팡 로켓<br>이제 포장해야 할 주문</div><div class="v num">${two(r.cpPre,r.cpOpen)}</div><div class="s">${nx?'세트 · 다음 '+md(nx.date):'세트'} · 가용 재고에서 뺌</div></div>
       <div><div class="s">쿠팡 로켓<br>포장 완료 (참고)</div><div class="v num">${N(r.planPacked)}</div><div class="s">세트 · 가용 재고와 상관없음</div></div><div><div class="s">위킵<br>입고 예정</div><div class="v num">${N(r.wkOpen+r.wkPacked)}</div><div class="s">${nxW?'세트 · 다음 '+md(nxW.date):'세트'}</div></div>
@@ -418,6 +420,7 @@ function renderCfg(){
   $('cLast').textContent=c.officeCount!=null?`마지막으로 센 수: ${md(c.officeDate)} ${N(n(c.officeCount))}세트`:'아직 센 수가 없어요.';
   if(!inside('fWh')&&c.whDate){$('whRed').value=c.whRed??'';$('whBlue').value=c.whBlue??'';$('whDate').value=c.whDate;whCalc()}
   if(document.activeElement!==$('nmDate'))$('nmDate').value=c.nextMove||'';
+  if(!inside('fMove')&&c.boxSets&&!$('mvBox').value){$('mvBox').value=c.boxSets;mvCalc()}
   if(inside('fSet'))return;
   $('sLead').value=c.lead;$('sDry').value=c.dry;$('sRow').value=c.rowSets;$('sCap').value=c.capRows;lotCalc();
 }
@@ -475,7 +478,9 @@ $('fLot').addEventListener('submit',async e=>{e.preventDefault();
   const st=$('lotSt').value,d=$('lotIn').value;
   if(await send('lotMsg',put('lots',newId('l'),{inDate:d,qty:q,moveDate:addDays(d,n(cfg().dry)),status:st,at:now()}),N(q)+'세트를 넣었어요.')){$('lotQty').value='';lotCalc()}});
 $('fMove').addEventListener('submit',async e=>{e.preventDefault();
-  const q=Math.round(n($('mvQty').value)*($('mvUnit').value==='row'?n(cfg().rowSets):1));if(q<=0){$('mvMsg').textContent='수량을 넣어 주세요.';return}
+  const bx=$('mvUnit').value==='box',bs=n($('mvBox').value);if(bx&&bs<=0){$('mvMsg').textContent='1박스에 몇 세트인지 먼저 넣어 주세요.';return}
+  const q=Math.round(n($('mvQty').value)*(bx?bs:1));if(q<=0){$('mvMsg').textContent='수량을 넣어 주세요.';return}
+  if(bx&&bs!==n(cfg().boxSets))await send('mvMsg',{type:'cfg',data:{boxSets:bs}},'');
   let left=q,first='';
   for(const d of S.lots.filter(x=>x.data.status==='ready').sort((a,b)=>(a.data.inDate||'')<(b.data.inDate||'')?-1:1)){
     if(left<=0)break;const have=n(d.data.qty),use=Math.min(have,left);first=first||d.data.inDate;
@@ -504,6 +509,8 @@ const whCalc=()=>{$('whCalc').textContent=`빨간색 자음 ${N(n($('whRed').val
 for(const i of ['whRed','whBlue'])$(i).addEventListener('input',whCalc);
 $('fWh').addEventListener('submit',e=>{e.preventDefault();
   send('whMsg',{type:'cfg',data:{whRed:Math.max(0,n($('whRed').value)),whBlue:Math.max(0,n($('whBlue').value)),whDate:$('whDate').value,whAt:now()}},'창고 재고를 저장했어요.')});
+const mvCalc=()=>{const bx=$('mvUnit').value==='box',q=n($('mvQty').value),bs=n($('mvBox').value);$('mvBox').closest('label').hidden=!bx;$('mvCalc').textContent=bx&&q>0&&bs>0?`${+q}박스 × ${bs}세트 = ${N(q*bs)}세트`:''};
+for(const i of ['mvQty','mvUnit','mvBox'])$(i).addEventListener('input',mvCalc);
 $('nmDate').addEventListener('change',()=>send('nmMsg',{type:'cfg',data:{nextMove:$('nmDate').value}},$('nmDate').value?'다음 이동 예정일을 '+md($('nmDate').value)+'로 저장했어요.':'지웠어요.'));
 $('nmClear').addEventListener('click',()=>{$('nmDate').value='';send('nmMsg',{type:'cfg',data:{nextMove:''}},'지웠어요.')});
 $('fSet').addEventListener('submit',e=>{e.preventDefault();

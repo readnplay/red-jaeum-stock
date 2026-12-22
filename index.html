@@ -161,10 +161,10 @@ details.fold{border:1px solid var(--line);border-radius:10px;margin:12px 0;paddi
 <div class="zone fz" id="factory"><h3>공장 구역</h3><div class="tiles" id="zF"></div>
 <form id="fWh">
 <h3 style="margin-top:0">창고 재고 (널기 전, 박스로 세어 넣기)</h3>
-<p class="warn" style="margin-top:0">빨간색 자음 1박스 = 80장 = 40세트 (2장이 1세트)<br>파란색 자음 1박스 = 100장 = 100세트 (1장이 1세트)</p>
+<p class="warn" style="margin-top:0">빨간색 자음 1박스 = 80장 = 40세트 (2장이 1세트)<br>파란색 모음 1박스 = 150장 = 150세트 (1장이 1세트)</p>
 <div class="row">
 <label class="f">빨간색 자음 (박스)<input type="number" id="whRed" inputmode="decimal" min="0" step="any"></label>
-<label class="f">파란색 자음 (박스)<input type="number" id="whBlue" inputmode="decimal" min="0" step="any"></label>
+<label class="f">파란색 모음 (박스)<input type="number" id="whBlue" inputmode="decimal" min="0" step="any"></label>
 <label class="f">센 날<input type="date" id="whDate" required></label>
 </div>
 <p class="mute" id="whCalc"></p>
@@ -419,7 +419,7 @@ function renderNow(){
   const used=rows(r.drying+r.ready),cap=n(c.capRows)||18;
   const g=(c,h,k,v,u)=>`<a href="#${h}" style="--gc:var(--${c})"><div class="k">${k}</div><div class="v num">${v}</div><div class="u">${u}</div></a>`;
   const rdy=S.lots.map(d=>d.data).filter(l=>l.status==='ready'),rOld=rdy.reduce((a,l)=>l.inDate<a?l.inDate:a,'9');
-  $('glance').innerHTML=g('line','factory','창고 (널기 전)<br>빨간색 자음',c.whDate?N(n(c.whRed)*40):'—',c.whDate?`세트 · <b>${+n(c.whRed)}박스</b><br>파란색 자음 <b>${N(n(c.whBlue)*100)}세트</b> (${+n(c.whBlue)}박스)<br>${md(c.whDate)} 센 수 · 가용 재고에 안 넣음`:'아직 안 넣음')
+  $('glance').innerHTML=g('line','factory','창고 (널기 전)<br>빨간색 자음',c.whDate?N(n(c.whRed)*40):'—',c.whDate?`세트 · <b>${+n(c.whRed)}박스</b><br>파란색 모음 <b>${N(n(c.whBlue)*150)}세트</b> (${+n(c.whBlue)}박스)<br>${md(c.whDate)} 센 수 · 가용 재고에 안 넣음`:'아직 안 넣음')
    +g('yel','factory','공장<br>냄새 빼는 중',`<span class="two"><span><i>예정</i>${N(r.dryPlan)}</span><span><i>하는 중</i>${N(r.drying)}</span></span>`,`세트 · 예정은 가용 재고에서 뺌`+(dInfo?'<br>'+dInfo:''))
    +g('yel','factory','공장<br>포장 대기 중',N(r.ready),`세트 · ${rows(r.ready)}열`+(rdy.length?`<br>널은 지 <b>${Math.max(0,diff(rOld,td))}일</b>`:''))
    +g('teal','move','이동 예정<br>(포장 끝)',N(r.packed),'세트'+(n(c.boxSets)>0?' · 약 '+(+(r.packed/n(c.boxSets)).toFixed(1))+'박스':'')+'<br>'+(c.nextMove?`다음 이동 예정 <b>${md(c.nextMove)}</b>`:'다음 이동 예정일 <b>아직 안 넣음</b>')+'<br>실제 일정은 직접 확인 필요')
@@ -440,7 +440,7 @@ function renderNow(){
     r.direct==null?'':`하루 평균 판매 <b>${N(r.direct)}세트</b> (네이버 ${av('naver')} · 지마켓 ${av('gmarket')} · 그 밖 ${av('other')}, 최근 7일)`,
     `어제 판매 <b>${y?N(sold(y.data)):0}세트</b>`,`공장 자리 <b>${used}열</b> / ${cap}열 (남은 ${+(cap-used).toFixed(1)}열)`,
 r.outDay?`다음 판 주문 <b>${r.orderBy<=td?'지금 바로':md(r.orderBy)+'까지'}</b>`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}
-  $('zF').innerHTML=tile('창고 · 빨간색 자음<br>(널기 전)',c.whDate?N(n(c.whRed)*40):'—',c.whDate?`세트 · <b>${+n(c.whRed)}박스</b> (${N(n(c.whRed)*80)}장)<br>${md(c.whDate)} 센 수`:'아래에 박스 수를 넣어 주세요')+tile('창고 · 파란색 자음<br>(널기 전)',c.whDate?N(n(c.whBlue)*100):'—',c.whDate?`세트 · <b>${+n(c.whBlue)}박스</b> (${N(n(c.whBlue)*100)}장)<br>${md(c.whDate)} 센 수`:'아래에 박스 수를 넣어 주세요')+tile('널어 둠<br>(냄새 빼는 중)',N(r.drying),`${r.dryPlan?'<b style="color:var(--yel)">널 예정 '+N(r.dryPlan)+'세트 ('+rows(r.dryPlan)+'열)는 따로</b> · ':''}세트 · ${rows(r.drying)}열`+(dInfo?'<br>'+dInfo:''))+tile('널어 둠<br>(포장 대기 중)',N(r.ready),`세트 · ${rows(r.ready)}열`)+`<div class="cap"><div>공장 자리 <b>${used}열</b> 사용 / 전체 ${cap}열 · ${used>cap?'<b style="color:var(--red)">'+(+(used-cap).toFixed(1))+'열 넘쳤어요</b>':'남은 자리 <b>'+(+(cap-used).toFixed(1))+'열</b> ('+N((cap-used)*rs)+'세트)'}</div><div class="t"><i style="width:${Math.min(100,used/cap*100)}%"></i></div></div>`;
+  $('zF').innerHTML=tile('창고 · 빨간색 자음<br>(널기 전)',c.whDate?N(n(c.whRed)*40):'—',c.whDate?`세트 · <b>${+n(c.whRed)}박스</b> (${N(n(c.whRed)*80)}장)<br>${md(c.whDate)} 센 수`:'아래에 박스 수를 넣어 주세요')+tile('창고 · 파란색 모음<br>(널기 전)',c.whDate?N(n(c.whBlue)*150):'—',c.whDate?`세트 · <b>${+n(c.whBlue)}박스</b> (${N(n(c.whBlue)*150)}장)<br>${md(c.whDate)} 센 수`:'아래에 박스 수를 넣어 주세요')+tile('널어 둠<br>(냄새 빼는 중)',N(r.drying),`${r.dryPlan?'<b style="color:var(--yel)">널 예정 '+N(r.dryPlan)+'세트 ('+rows(r.dryPlan)+'열)는 따로</b> · ':''}세트 · ${rows(r.drying)}열`+(dInfo?'<br>'+dInfo:''))+tile('널어 둠<br>(포장 대기 중)',N(r.ready),`세트 · ${rows(r.ready)}열`)+`<div class="cap"><div>공장 자리 <b>${used}열</b> 사용 / 전체 ${cap}열 · ${used>cap?'<b style="color:var(--red)">'+(+(used-cap).toFixed(1))+'열 넘쳤어요</b>':'남은 자리 <b>'+(+(cap-used).toFixed(1))+'열</b> ('+N((cap-used)*rs)+'세트)'}</div><div class="t"><i style="width:${Math.min(100,used/cap*100)}%"></i></div></div>`;
   $('zM').innerHTML=`<div class="v num">${N(r.packed)}<span class="s"> 세트 포장 끝${n(c.boxSets)>0?' · 약 '+(+(r.packed/n(c.boxSets)).toFixed(1))+'박스 (1박스 '+n(c.boxSets)+'세트)':''}</span></div><div class="s">${c.nextMove?'다음 이동 예정: <b>'+md(c.nextMove)+'</b> (실제 일정은 직접 확인 필요)':'다음 이동 예정일을 아래에 넣어 주세요'}</div>`;
   $('zO').innerHTML=tile('지금 쓸 수 있는 재고',r.office==null?'—':N(r.office),r.office==null?'아래에 센 수를 넣어 주세요':'세트'+(r.officeOut&&r.officeOut!==r.outDay?' · 사무실 재고는 '+md(r.officeOut)+'에 비어요':''));
   $('zS').innerHTML=`<div class="pair"><div><div class="s">쿠팡 로켓<br>이제 포장해야 할 주문</div><div class="v num">${two(r.cpPre,r.cpOpen)}</div><div class="s">${nx?'세트 · 다음 '+md(nx.date):'세트'} · 가용 재고에서 뺌</div></div>
@@ -573,7 +573,7 @@ function renderEasy(){
        if(rb)row('고무자석 발주가 필요한가요',`<b class="${rb.ok?'ok':'bad'}">${rb.ok?'아직 괜찮아요':'발주가 필요해요'}</b> · 다음 고무자석 발주는 늦어도 <b class="tight">${rb.ord<=td?'지금 바로':md(rb.ord)+'까지'}</b><br>고무자석은 빨강자음 세트와 파랑자음 세트가 같이 써요 (둘 다 자음판 2장 + 모음판 1장). 빨강자음 하루 약 ${N(rb.hi)}세트(많이 나갈 때 기준) + 파랑자음 하루 약 ${(r.bAvg).toFixed(1)}세트(최근 ${r.histB}일 기록)<br>`+(rb.j?`자음판 고무자석 <b>${N(rb.j)}세트 분량</b>은 <b>${md(rb.jo)}</b> 무렵까지`:`남아 있는 고무자석이 없어요. 지금 재고와 EVA 작업분이 떨어지는 <b>${md(rb.jo)}</b> 무렵부터 새 고무자석이 필요해요`)+(!rb.j?'':rb.vo?` · 모음판 고무자석 <b>${N(rb.v)}세트 분량</b>은 <b>${md(rb.vo)}</b> 무렵까지`:' · 모음판 수량은 안 넣었어요')+`<br><span class="s">빨강자음은 지금 있는 재고와 EVA 작업분이 떨어지는 ${md(rb.red0)}부터 새 고무자석을 쓰고, 파랑자음은 재고를 따로 세지 않아서 오늘부터 쓴다고 넉넉하게 봤어요. 발주에서 판매까지 ${n(c.lead)+proc}일을 뺐어요. 숫자·영어 자석글자가 쓰는 양은 아직 안 넣었어요.${rub.some(x=>!x.recv)?' 발주한 고무자석 중 입고 확인 전인 것이 있어요.':''}</span>`);
        row('창고에 보충돼야 하는 날',`늦어도 ${by(need)} 창고에 들어와야 끊기지 않아요`);
        row('그러려면 주문은',`${by(ord)} 해야 해요`+(gap>0?`<br><b class="bad">오늘 주문해도 ${md(can)}부터 팔 수 있어서 약 ${gap}일(약 ${N(gap*per)}세트) 비어요</b>`:''));
-       const q=m=>{const x=per*30*m;return `<b>${N(x)}세트</b> (빨간 자음 ${Math.ceil(x/40)}박스 + 파란 모음 ${Math.ceil(x/100)}박스 · ${Math.ceil(x/capS)}번에 나눠 널기)`};
+       const q=m=>{const x=per*30*m;return `<b>${N(x)}세트</b> (빨간 자음 ${Math.ceil(x/40)}박스 + 파란 모음 ${Math.ceil(x/150)}박스 · ${Math.ceil(x/capS)}번에 나눠 널기)`};
        row('얼마나 보충하나요',`한 달 치 ${q(1)}<br>두 달 치 ${q(2)}`);
        row('무리 없는 흐름',`주문에서 판매까지 <b>${lead+proc}일</b>이 걸려요. 그래서 창고 + ②~⑤ 재고가 <b>${N(per*(lead+proc))}세트</b>(${lead+proc}일 치) 아래로 내려가면 그때 주문해야 끊기지 않아요. 지금은 <b class="${r.total+r.dryPlan+w<per*(lead+proc)?'bad':'ok'}">${N(r.total+r.dryPlan+w)}세트</b>예요.`)}
       return `<div class="ref"><h3>창고 보충 시뮬레이션 <span class="s" style="color:var(--yel)">(추정이에요 · 실제와는 달라요)</span></h3><table class="sumt">${L.join('')}</table></div>`})(),'')})()}
@@ -644,7 +644,7 @@ for(const box of ['lotList','lotPacked','lotDone']){
 
 $('fCount').addEventListener('submit',async e=>{e.preventDefault();if($('cQty').value==='')return;
   if(await send('cMsg',{type:'cfg',data:{officeCount:Math.max(0,Math.round(n($('cQty').value))),officeDate:$('cDate').value,officeAt:now()}}))$('cQty').value=''});
-const whCalc=()=>{$('whCalc').textContent=`빨간색 자음 ${N(n($('whRed').value)*40)}세트 (${N(n($('whRed').value)*80)}장) · 파란색 자음 ${N(n($('whBlue').value)*100)}세트 (${N(n($('whBlue').value)*100)}장)`};
+const whCalc=()=>{$('whCalc').textContent=`빨간색 자음 ${N(n($('whRed').value)*40)}세트 (${N(n($('whRed').value)*80)}장) · 파란색 모음 ${N(n($('whBlue').value)*150)}세트 (${N(n($('whBlue').value)*150)}장)`};
 for(const i of ['whRed','whBlue'])$(i).addEventListener('input',whCalc);
 $('fWh').addEventListener('submit',e=>{e.preventDefault();
   send('whMsg',{type:'cfg',data:{whRed:Math.max(0,n($('whRed').value)),whBlue:Math.max(0,n($('whBlue').value)),whDate:$('whDate').value,whAt:now()}},'창고 재고를 저장했어요.')});

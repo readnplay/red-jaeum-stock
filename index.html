@@ -65,7 +65,7 @@ button.red{background:var(--red)}button.teal{background:var(--teal);color:#0b143
 details summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:end}
-td:first-child,th:first-child{text-align:start}
+td:first-child,th:first-child{text-align:start}th,td{white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){.bar .t i,.bar .t b{transition:width .3s}}
 .flow{display:grid;gap:0}
 .zone{border-radius:16px;padding:14px;border:3px solid var(--zc);background:color-mix(in srgb,var(--zc) 12%,var(--bg))}
@@ -131,19 +131,16 @@ td:first-child,th:first-child{text-align:start}
 <section class="old">
 <h2>사무실</h2>
 <form id="fDay">
-<h3 style="margin-top:0">하루 판매량 (세트)</h3>
-<p class="mute">쿠팡 로켓 출고는 여기 말고 아래 '출고 예정'에서 '보냄'을 눌러요.</p>
+<h3 style="margin-top:0">판매 말고 나간 것 (세트)</h3>
+<p class="mute">네이버·지마켓·쿠팡 판매량은 매출 실적에서 자동으로 들어와요. 여기에는 답례품·불량처럼 판매가 아닌데 나간 것만 적어요.</p>
 <div class="row">
 <label class="f">날짜<input type="date" id="dDate" required></label>
-<label class="f">네이버<input type="number" id="dNaver" inputmode="numeric" min="0"></label>
-<label class="f">지마켓·옥션<input type="number" id="dGm" inputmode="numeric" min="0"></label>
-<label class="f">그 밖의 직접 판매<input type="number" id="dOther" inputmode="numeric" min="0"></label>
-<label class="f">판매 말고 나간 것 (답례품·불량 등)<input type="number" id="dExtra" inputmode="numeric" min="0"></label>
+<label class="f">수량 (답례품·불량 등)<input type="number" id="dExtra" inputmode="numeric" min="0"></label>
 </div>
-<div class="btns"><button>판매량 저장</button></div>
+<div class="btns"><button>저장</button></div>
 <p class="msg" id="dayMsg"></p>
 </form>
-<div class="box" id="dayBox"><h3 style="margin-top:0">최근 판매 기록</h3><div class="scroll"><table><thead><tr><th>날짜</th><th>네이버</th><th>지마켓</th><th>그 밖</th><th>기타</th><th>합계</th></tr></thead><tbody id="dayList"></tbody></table></div></div>
+<div class="box" id="dayBox"><h3 style="margin-top:0">최근 판매 기록 (자동)</h3><p class="mute">그 밖 = 쿠팡 윙·토스 등, 기타 = 판매 말고 나간 것</p><p class="mute" id="syncAt"></p><div class="scroll"><table><thead><tr><th>날짜</th><th>네이버</th><th>지마켓</th><th>그 밖</th><th>기타</th><th>합계</th></tr></thead><tbody id="dayList"></tbody></table></div></div>
 <form id="fCount">
 <h3 style="margin-top:0">사무실 재고 직접 센 수</h3>
 <p class="mute">그날 판매·출고를 다 보낸 뒤 센 수를 넣어요. 이 수부터 다시 계산해요.</p>
@@ -170,7 +167,7 @@ td:first-child,th:first-child{text-align:start}
 <section class="old">
 <h2>쿠팡 로켓</h2>
 <form id="fPlan">
-<h3 style="margin-top:0">출고 예정 (재고에서 빠짐)</h3>
+<h3 style="margin-top:0">쿠팡 로켓 출고 예정 (직원이 날짜·수량을 정해요)</h3>
 <div class="row">
 <label class="f">보낼 날<input type="date" id="pDate" required></label>
 <label class="f">수량 (세트)<input type="number" id="pSets" inputmode="numeric" min="1" required></label>
@@ -181,17 +178,7 @@ td:first-child,th:first-child{text-align:start}
 </form>
 <div class="list" id="planList"></div>
 <details id="planDoneBox"><summary>보낸 출고 (최근 10개)</summary><div class="list" id="planDone"></div></details>
-<form id="fOrd">
-<h3 style="margin-top:0">쿠팡 로켓 주문 (참고용, 재고 계산에 안 넣음)</h3>
-<div class="row">
-<label class="f">주문 받은 날<input type="date" id="oDate" required></label>
-<label class="f">수량 (세트)<input type="number" id="oSets" inputmode="numeric" min="1" required></label>
-<label class="f">입고 요청일·메모<input id="oNote" placeholder="예: 1/5 입고 요청"></label>
-</div>
-<div class="btns"><button>주문 넣기</button></div>
-<p class="msg" id="oMsg"></p>
-</form>
-<div class="list" id="ordList"></div>
+<div class="box" id="ordBox"><h3 style="margin-top:0">쿠팡 로켓 주문량 (자동, 참고용)</h3><p class="mute">매출 실적에서 자동으로 보여요. 재고 계산에는 안 넣어요. 언제 입고시킬지는 위 '출고 예정'에 직접 넣어 주세요.</p><div class="list" id="ordList"></div></div>
 </section>
 
 <section id="memo">
@@ -222,11 +209,11 @@ const n=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
 const N=v=>Math.round(v).toLocaleString('ko-KR');
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const now=()=>new Date().toISOString();
-const S={cfg:{},lots:[],days:[],plan:[],orders:[],notes:[],ready:false,v:-1};
+const S={auto:{},cfg:{},lots:[],days:[],plan:[],orders:[],notes:[],ready:false,v:-1};
 const arr=o=>Object.entries(o||{}).map(([id,data])=>({id,data}));
 
 const t0=today();
-for(const id of ['lotIn','dDate','cDate','pDate','oDate'])$(id).value=t0;
+for(const id of ['lotIn','dDate','cDate','pDate'])$(id).value=t0;
 $('lotMove').value=addDays(t0,5);
 $('lotIn').addEventListener('change',()=>{if($('lotIn').value)$('lotMove').value=addDays($('lotIn').value,n(cfg().dry))});
 const cfg=()=>({lead:30,dry:5,...S.cfg});
@@ -247,11 +234,12 @@ function compute(){
   const rec=S.days.filter(d=>d.id<=td).sort((a,b)=>a.id<b.id?1:-1).slice(0,7);
   r.recDays=rec.length;
   r.direct=rec.length?rec.reduce((a,d)=>a+sold(d.data),0)/rec.length:null;
+  if(S.auto.at){const f7=addDays(td,-8);r.recDays=7;r.direct=S.days.filter(d=>d.id>f7&&d.id<td).reduce((a,d)=>a+sold(d.data),0)/7}
   const from=addDays(td,-28);
   r.cpAvg=S.plan.filter(p=>p.data.done&&p.data.doneDate>from&&p.data.doneDate<=td).reduce((a,p)=>a+n(p.data.sets),0)/28;
   r.total=r.office==null?null:r.office+r.drying+r.ready+r.packed;
   r.proj=[];r.outDay=null;r.officeOut=null;
-  if(r.office!=null&&r.direct!=null&&rec.length>=3){
+  if(r.office!=null&&r.direct!=null&&r.recDays>=3){
     const open=S.plan.filter(p=>!p.data.done).map(p=>p.data);
     const last=open.reduce((a,p)=>p.date>a?p.date:a,'');
     const move=lots.filter(l=>l.status!=='office');
@@ -275,7 +263,7 @@ function tile(k,v,s,cls=''){return `<div class="tile ${cls}"><div class="k">${k}
 function renderNow(){
   const r=compute(),c=cfg(),td=today(),a=[];
   if(S.ready&&!r.hasCount)a.push('사무실 재고를 아직 안 셌어요. 사무실 칸에 직접 센 수를 넣어 주세요.');
-  else if(S.ready&&r.recDays<3)a.push('판매량을 3일 이상 넣으면 떨어지는 날을 계산해요. (지금 '+r.recDays+'일)');
+  else if(S.ready&&r.recDays<3)a.push('매출 실적을 아직 못 받아왔어요. 잠시 뒤 다시 열어 주세요.');
   if(r.office!=null&&r.office<0)a.push('사무실 계산값이 0보다 작아요. 사무실 재고를 다시 세어 넣어 주세요.');
   $('alerts').innerHTML=a.map(x=>`<div class="warn">${esc(x)}</div>`).join('');
   let big;
@@ -289,8 +277,8 @@ function renderNow(){
   $('zM').innerHTML=`<div class="v num">${N(r.packed)}<span class="s"> 세트 포장 끝</span></div><div class="s">${fac?'다음 이동: '+md(fac.moveDate)+' · '+N(n(fac.qty))+'세트':'잡힌 이동 예정일이 없어요'}</div>`;
   $('zO').innerHTML=tile('지금 쓸 수 있는 재고',r.office==null?'—':N(r.office),r.office==null?'아래에 센 수를 넣어 주세요':'세트'+(r.officeOut&&r.officeOut!==r.outDay?' · 사무실 재고는 '+md(r.officeOut)+'에 비어요':''));
   $('zS').innerHTML=`<div class="pair"><div><div class="s">쿠팡 로켓 출고 예정</div><div class="v num">${N(r.planOpen)}</div><div class="s">${nx?'세트 · 다음 '+md(nx.date):'세트'}</div></div>
-      <div><div class="s">하루 평균 직접 판매</div><div class="v num">${r.direct==null?'—':N(r.direct)}</div><div class="s">${r.direct==null?'판매 기록이 없어요':'세트 (네이버·지마켓 등)'}</div></div></div>
-      <div class="s" style="margin-top:6px">참고: 쿠팡 로켓 주문 ${N(r.ordOpen)}세트 (계산에 안 넣어요)</div>`;
+      <div><div class="s">하루 평균 직접 판매</div><div class="v num">${r.direct==null?'—':N(r.direct)}</div><div class="s">${r.direct==null?'판매 기록이 없어요':'세트 (최근 7일, 자동)'}</div></div></div>
+      <div class="s" style="margin-top:6px">참고: 쿠팡 로켓 주문 최근 30일 ${N(r.ordOpen)}세트 (계산에 안 넣어요)</div>`;
   if(r.proj.length){
     const mx=Math.max(1,...r.proj.map(p=>p.tot));
     $('bars').innerHTML=r.proj.map(p=>{const w=Math.max(0,p.tot)/mx*100,o=Math.max(0,Math.min(p.off,p.tot))/mx*100;return `<div class="bar ${p.tot<mx*.2?'low':''}"><span>${md(p.day)}</span><span class="t"><i style="width:${w}%"></i><b style="width:${o}%"></b></span><span class="n num">${N(p.tot)}</span></div>`}).join('');
@@ -315,6 +303,7 @@ function renderLots(){
   $('lotDone').innerHTML=done.length?done.map(d=>{const l=d.data;return `<div class="item office" data-id="${esc(d.id)}"><div class="top"><span class="q num">${N(n(l.qty))}세트</span><span class="tag">${md(l.arrivedDate)} 도착</span></div><div class="mute">받은 날 ${md(l.inDate)}</div><div class="btns"><button class="ghost" data-act="undo">도착 취소</button></div></div>`}).join(''):'<p class="mute">아직 없어요.</p>';
 }
 function renderDays(){
+  const t=S.auto.at&&new Date(S.auto.at);$('syncAt').textContent=t?`매출 실적에서 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}에 받아왔어요. 10분마다 다시 받아와요. (네이버 주문은 매일 10:30에 매출 실적에 들어와요)`:'매출 실적을 아직 못 받아왔어요.';
   const rows=S.days.slice().sort((a,b)=>a.id<b.id?1:-1).slice(0,10);
   $('dayList').innerHTML=rows.length?rows.map(d=>{const x=d.data;return `<tr><td>${md(d.id)}</td><td>${N(n(x.naver))}</td><td>${N(n(x.gmarket))}</td><td>${N(n(x.other))}</td><td>${N(n(x.extra))}</td><td class="num">${N(sold(x))}</td></tr>`}).join(''):'<tr><td colspan="6" class="mute">아직 기록이 없어요.</td></tr>';
 }
@@ -325,21 +314,22 @@ function renderCfg(){
   $('sLead').value=c.lead;$('sDry').value=c.dry;
 }
 function renderPlan(){
+  if(inside('planList'))return;
   const open=S.plan.filter(p=>!p.data.done).sort((a,b)=>a.data.date<b.data.date?-1:1);
-  $('planList').innerHTML=open.length?open.map(p=>{const x=p.data;return `<div class="item packed" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(n(x.sets))}세트</span><span class="tag">${md(x.date)} 보낼 예정</span></div>${x.note?`<div class="mute">${esc(x.note)}</div>`:''}<div class="btns"><button data-act="sent">보냄</button><button class="ghost" data-act="pdel">지우기</button></div></div>`}).join(''):'<p class="mute">출고 예정이 없어요.</p>';
+  $('planList').innerHTML=open.length?open.map(p=>{const x=p.data;return `<div class="item packed" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(n(x.sets))}세트</span><span class="tag">${md(x.date)} 보낼 예정</span></div>${x.note?`<div class="mute">${esc(x.note)}</div>`:''}<div class="row"><label class="f">보낼 날<input type="date" value="${esc(x.date||'')}" data-f="date"></label><label class="f">수량 (세트)<input type="number" inputmode="numeric" min="1" value="${n(x.sets)}" data-f="sets"></label></div><div class="btns"><button data-act="sent">보냄</button><button class="ghost" data-act="pdel">지우기</button></div></div>`}).join(''):'<p class="mute">출고 예정이 없어요.</p>';
   const done=S.plan.filter(p=>p.data.done).sort((a,b)=>a.data.doneDate<b.data.doneDate?1:-1).slice(0,10);
   $('planDone').innerHTML=done.length?done.map(p=>{const x=p.data;return `<div class="item office" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(n(x.sets))}세트</span><span class="tag">${md(x.doneDate)} 보냄</span></div><div class="btns"><button class="ghost" data-act="unsent">보냄 취소</button></div></div>`}).join(''):'<p class="mute">아직 없어요.</p>';
 }
 function renderOrd(){
-  const o=S.orders.slice().sort((a,b)=>a.data.date<b.data.date?1:-1);
-  $('ordList').innerHTML=o.length?o.map(p=>{const x=p.data;return `<div class="item" data-id="${esc(p.id)}"><div class="top"><span class="q num">${N(n(x.sets))}세트</span><span class="tag">${md(x.date)} 주문</span></div>${x.note?`<div class="mute">${esc(x.note)}</div>`:''}<div class="btns"><button class="ghost" data-act="odel">끝남·지우기</button></div></div>`}).join(''):'<p class="mute">넣은 주문이 없어요.</p>';
+  const o=S.orders.slice().sort((a,b)=>a.id<b.id?1:-1);
+  $('ordList').innerHTML=o.length?o.map(p=>`<div class="item"><div class="top"><span class="q num">${N(n(p.data.sets))}세트</span><span class="tag">${md(p.id)} 주문</span></div></div>`).join(''):'<p class="mute">최근 30일 주문이 없어요.</p>';
 }
 function renderNotes(){
   const ns=S.notes.slice().sort((a,b)=>a.data.at<b.data.at?1:-1).slice(0,40);
   $('noteList').innerHTML=ns.length?ns.map(d=>{const x=d.data,t=new Date(x.at);const ts=isNaN(t)?'':`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;return `<div class="note ${x.place==='공장'?'f':'o'}"><div class="m">${esc(x.place)} · ${ts}</div><div>${esc(x.text)}</div></div>`}).join(''):'<p class="mute">아직 메모가 없어요.</p>';
 }
 {const mv=(slot,...ids)=>ids.forEach(i=>$(slot).append($(i)));
- mv('slotF','fLot','lotList');mv('slotO','fCount','setBox','lotDoneBox');mv('slotS','fDay','dayBox','fPlan','planList','planDoneBox','fOrd','ordList');
+ mv('slotF','fLot','lotList');mv('slotO','fCount','setBox','lotDoneBox');mv('slotS','fDay','dayBox','fPlan','planList','planDoneBox','ordBox');
  document.querySelectorAll('section.old').forEach(x=>x.remove())}
 function renderAll(){renderNow();renderLots();renderDays();renderCfg();renderPlan();renderOrd();renderNotes()}
 renderAll();
@@ -347,9 +337,9 @@ renderAll();
 /* 서버와 주고받기 */
 function take(st){
   if(st.v===S.v&&S.ready)return;
-  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.days=arr(st.days);S.plan=arr(st.plan);S.orders=arr(st.orders);S.notes=arr(st.notes);
+  S.v=st.v;S.cfg=st.cfg||{};S.lots=arr(st.lots);S.auto=st.auto||{};{const m=st.days||{},au=S.auto.days||{};S.days=[...new Set([...Object.keys(m),...Object.keys(au)])].map(id=>({id,data:{...(au[id]||{}),extra:n(m[id]?.extra)}}))}S.plan=arr(st.plan);S.orders=Object.entries(S.auto.rocket||{}).filter(([d])=>d>addDays(today(),-30)).map(([id,q])=>({id,data:{date:id,sets:q}}));S.notes=arr(st.notes);
   const first=!S.ready;S.ready=true;renderAll();
-  if(first||!['dNaver','dGm','dOther','dExtra'].includes(document.activeElement?.id))loadDay();
+  if(first||document.activeElement?.id!=='dExtra')loadDay();
 }
 async function pull(){
   try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw 0;take(await r.json());$('status').textContent='모두 함께 보는 화면이에요. 다른 사람이 고치면 1분 안에 바뀌어요.'}
@@ -384,11 +374,10 @@ for(const box of ['lotList','lotPacked','lotDone']){
   $(box).addEventListener('change',e=>{const i=e.target.closest('input[data-act]');if(i)lotAct('move',i.closest('.item').dataset.id,i)});
 }
 
-function loadDay(){const d=S.days.find(x=>x.id===$('dDate').value)?.data||{};$('dNaver').value=d.naver??'';$('dGm').value=d.gmarket??'';$('dOther').value=d.other??'';$('dExtra').value=d.extra??''}
+function loadDay(){const d=S.days.find(x=>x.id===$('dDate').value)?.data||{};$('dExtra').value=d.extra||''}
 $('dDate').addEventListener('change',loadDay);
 $('fDay').addEventListener('submit',e=>{e.preventDefault();const id=$('dDate').value;if(!id)return;
-  const v=x=>Math.max(0,Math.round(n($(x).value)));
-  send('dayMsg',put('days',id,{naver:v('dNaver'),gmarket:v('dGm'),other:v('dOther'),extra:v('dExtra'),at:now()}),md(id)+' 판매량을 저장했어요.')});
+  send('dayMsg',put('days',id,{extra:Math.max(0,Math.round(n($('dExtra').value))),at:now()}),md(id)+' 저장했어요.')});
 
 $('fCount').addEventListener('submit',async e=>{e.preventDefault();if($('cQty').value==='')return;
   if(await send('cMsg',{type:'cfg',data:{officeCount:Math.max(0,Math.round(n($('cQty').value))),officeDate:$('cDate').value,officeAt:now()}}))$('cQty').value=''});
@@ -402,10 +391,9 @@ for(const box of ['planList','planDone'])$(box).addEventListener('click',e=>{con
   if(a==='unsent')send('pMsg',put('plan',id,{done:false,doneDate:''}));
   if(a==='pdel'&&sure(b,'지우기'))send('pMsg',{type:'del',col:'plan',id},'지웠어요.')});
 
-$('fOrd').addEventListener('submit',async e=>{e.preventDefault();const s=Math.round(n($('oSets').value));if(s<=0)return;
-  if(await send('oMsg',put('orders',newId('o'),{date:$('oDate').value,sets:s,note:$('oNote').value.trim().slice(0,100),at:now()}))){$('oSets').value='';$('oNote').value=''}});
-$('ordList').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&sure(b,'끝남·지우기'))send('oMsg',{type:'del',col:'orders',id:b.closest('.item').dataset.id},'지웠어요.')});
-
+$('planList').addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;const id=i.closest('.item').dataset.id;
+  if(i.dataset.f==='date'&&i.value)send('pMsg',put('plan',id,{date:i.value}),'보낼 날을 바꿨어요.');
+  if(i.dataset.f==='sets'&&Math.round(n(i.value))>0)send('pMsg',put('plan',id,{sets:Math.round(n(i.value))}),'수량을 바꿨어요.')});
 $('fNote').addEventListener('submit',async e=>{e.preventDefault();const t=$('nText').value.trim();if(!t)return;
   if(await send('nMsg',put('notes',newId('n'),{place:$('nPlace').value,text:t.slice(0,300),at:now()}),'메모를 남겼어요.'))$('nText').value=''});
 try{const p=localStorage.getItem('rnp-red-place');if(p)$('nPlace').value=p}catch(e){}
